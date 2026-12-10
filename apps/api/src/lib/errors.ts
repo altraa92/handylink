@@ -22,9 +22,13 @@ function envelope(code: string, message: string, details?: unknown): ErrorEnvelo
 }
 
 function pgCode(err: unknown): string | undefined {
-  if (typeof err === 'object' && err !== null && 'code' in err) {
-    const c = (err as { code: unknown }).code;
-    return typeof c === 'string' ? c : undefined;
+  let current: unknown = err;
+  for (let depth = 0; depth < 4 && typeof current === 'object' && current !== null; depth += 1) {
+    if ('code' in current) {
+      const c = (current as { code: unknown }).code;
+      if (typeof c === 'string') return c;
+    }
+    current = 'cause' in current ? (current as { cause: unknown }).cause : null;
   }
   return undefined;
 }
