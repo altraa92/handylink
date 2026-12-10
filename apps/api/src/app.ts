@@ -1,11 +1,15 @@
 import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
+import rateLimit from '@fastify/rate-limit';
 import { sql } from 'drizzle-orm';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { Redis } from 'ioredis';
 import { env } from './config/env.js';
 import { db } from './db/index.js';
 import { registerErrorHandlers } from './lib/errors.js';
+import { authRoutes } from './modules/auth/index.js';
+import { notificationsRoutes } from './modules/notifications/index.js';
+import { usersRoutes } from './modules/users/index.js';
 
 export async function buildApp(opts: { logger?: boolean } = {}): Promise<FastifyInstance> {
   const app = Fastify({ logger: opts.logger ?? false });
@@ -17,6 +21,19 @@ export async function buildApp(opts: { logger?: boolean } = {}): Promise<Fastify
 
   await app.register(cors, { origin: env.APP_URL, credentials: true });
   await app.register(cookie, { secret: env.COOKIE_SECRET });
+  await app.register(rateLimit, {
+    global: true,
+    max: env.NODE_ENV === 'test' ? 10_000 : 120,
+    timeWindow: '1 minute',
+    skipOnError: true,
+    errorResponseBuilder: (_req, context) => ({
+      statusCode: 429,
+      error: {
+        code: 'RATE_LIMITED',
+        message: `Rate limit exceeded, retry in ${context.after}`,
+      },
+    }),
+  });
 
   registerErrorHandlers(app);
 
@@ -34,6 +51,10 @@ export async function buildApp(opts: { logger?: boolean } = {}): Promise<Fastify
     }
     return { status: 'ok', db: 'ok', redis: 'ok', timestamp: new Date().toISOString() };
   });
+
+  await app.register(authRoutes, { prefix: '/api/v1/auth' });
+  await app.register(usersRoutes, { prefix: '/api/v1/users' });
+  await app.register(notificationsRoutes, { prefix: '/api/v1/notifications' });
 
   app.addHook('onClose', async () => {
     if (redis.status !== 'end') await redis.quit().catch(() => redis.disconnect());
