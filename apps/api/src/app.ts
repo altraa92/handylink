@@ -1,5 +1,6 @@
 import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
+import multipart from '@fastify/multipart';
 import rateLimit from '@fastify/rate-limit';
 import { sql } from 'drizzle-orm';
 import Fastify, { type FastifyInstance } from 'fastify';
@@ -9,6 +10,7 @@ import { db } from './db/index.js';
 import { registerErrorHandlers } from './lib/errors.js';
 import { authRoutes } from './modules/auth/index.js';
 import { notificationsRoutes } from './modules/notifications/index.js';
+import { providersRoutes } from './modules/providers/index.js';
 import { usersRoutes } from './modules/users/index.js';
 
 export async function buildApp(opts: { logger?: boolean } = {}): Promise<FastifyInstance> {
@@ -21,6 +23,9 @@ export async function buildApp(opts: { logger?: boolean } = {}): Promise<Fastify
 
   await app.register(cors, { origin: env.APP_URL, credentials: true });
   await app.register(cookie, { secret: env.COOKIE_SECRET });
+  await app.register(multipart, {
+    limits: { fileSize: 12 * 1024 * 1024, files: 1 },
+  });
   await app.register(rateLimit, {
     global: true,
     max: env.NODE_ENV === 'test' ? 10_000 : 120,
@@ -55,6 +60,7 @@ export async function buildApp(opts: { logger?: boolean } = {}): Promise<Fastify
   await app.register(authRoutes, { prefix: '/api/v1/auth' });
   await app.register(usersRoutes, { prefix: '/api/v1/users' });
   await app.register(notificationsRoutes, { prefix: '/api/v1/notifications' });
+  await app.register(providersRoutes, { prefix: '/api/v1/providers' });
 
   app.addHook('onClose', async () => {
     if (redis.status !== 'end') await redis.quit().catch(() => redis.disconnect());
