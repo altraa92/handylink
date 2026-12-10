@@ -1,0 +1,43 @@
+import cookie from '@fastify/cookie';
+import cors from '@fastify/cors';
+import { sql } from 'drizzle-orm';
+import Fastify, { type FastifyInstance } from 'fastify';
+import { Redis } from 'ioredis';
+import { env } from './config/env.js';
+import { db } from './db/index.js';
+import { registerErrorHandlers } from './lib/errors.js';
+
+export async function buildApp(opts: { logger?: boolean } = {}): Promise<FastifyInstance> {
+  const app = Fastify({ logger: opts.logger ?? false });
+
+  const redis = new Redis(env.REDIS_URL, { lazyConnect: true, maxRetriesPerRequest: 1 });
+  redis.on('error', () => {
+    /* surfaced via /health */
+  });
+
+  await app.register(cors, { origin: env.APP_URL, credentials: true });
+  await app.register(cookie, { secret: env.COOKIE_SECRET });
+
+  registerErrorHandlers(app);
+
+  app.get('/health', async (_req, reply) => {
+    try {
+      await db.execute(sql`SELECT 1`);
+      if (redis.status === 'wait' || redis.status === 'end') await redis.connect();
+      const pong = await redis.ping();
+      if (pong !== 'PONG') throw new Error('Redis ping failed');
+    } catch (err) {
+      app.log.error({ err }, 'Health check failed');
+      return reply.status(503).send({
+        error: { code: 'SERVICE_UNAVAILABLE', message: 'Dependency check failed' },
+      });
+    }
+    return { status: 'ok', db: 'ok', redis: 'ok', timestamp: new Date().toISOString() };
+  });
+
+  app.addHook('onClose', async () => {
+    if (redis.status !== 'end') await redis.quit().catch(() => redis.disconnect());
+  });
+
+  return app;
+}
