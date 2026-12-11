@@ -9,6 +9,7 @@ import { env } from './config/env.js';
 import { db } from './db/index.js';
 import { registerErrorHandlers } from './lib/errors.js';
 import { authRoutes } from './modules/auth/index.js';
+import { bookingsRoutes } from './modules/bookings/index.js';
 import { listingsRoutes } from './modules/listings/index.js';
 import { notificationsRoutes } from './modules/notifications/index.js';
 import { providersRoutes } from './modules/providers/index.js';
@@ -63,6 +64,7 @@ export async function buildApp(opts: { logger?: boolean } = {}): Promise<Fastify
   await app.register(notificationsRoutes, { prefix: '/api/v1/notifications' });
   await app.register(providersRoutes, { prefix: '/api/v1/providers' });
   await app.register(listingsRoutes, { prefix: '/api/v1' });
+  await app.register(bookingsRoutes, { prefix: '/api/v1' });
 
   app.addHook('onClose', async () => {
     if (redis.status !== 'end') await redis.quit().catch(() => redis.disconnect());
