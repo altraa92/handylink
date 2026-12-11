@@ -7,7 +7,7 @@ import {
   ErrorMessage,
   FilterChip,
   FormField,
-  Modal,
+  ModalShell,
   MoneyInput,
   SectionCard,
   SuccessMessage,
@@ -17,6 +17,7 @@ import {
   inputClass,
   primaryButtonClass,
   secondaryButtonClass,
+  selectClass,
 } from './ui';
 
 type DisputeFilter = 'all' | DisputeStatus;
@@ -138,12 +139,12 @@ export function DisputesTab() {
         title="Disputes Console"
         description="Resolve customer disputes with full refunds, provider release or splits. Deficits left on a provider payable account can be written off as platform dispute loss."
         actions={
-          <span className="text-xs font-semibold text-slate-500">
+          <span className="hl-num rounded-full border border-line bg-linen px-2.5 py-1 text-[10.5px] font-semibold text-ink-secondary">
             {disputes.length} dispute{disputes.length === 1 ? '' : 's'}
           </span>
         }
       >
-        <div className="mb-4 flex flex-wrap gap-2">
+        <div className="mb-3 flex flex-wrap gap-1.5">
           {DISPUTE_FILTERS.map((option) => (
             <FilterChip
               key={option.value}
@@ -174,56 +175,68 @@ export function DisputesTab() {
         ) : null}
 
         {disputes.length > 0 ? (
-          <ul className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-2.5 xl:grid-cols-2">
             {disputes.map((dispute) => {
               const isResolving =
                 resolveMutation.isPending && resolveMutation.variables?.disputeId === dispute.id;
               return (
                 <li
                   key={dispute.id}
-                  className="flex flex-col rounded-xl border border-slate-200 bg-slate-50/60 p-4"
+                  className="flex flex-col rounded-xl border border-line bg-surface p-4 shadow-card"
                 >
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <StatusBadge status={dispute.status} />
                     {dispute.openedAfterRelease ? (
-                      <span className="inline-flex items-center rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-800 ring-1 ring-inset ring-rose-200">
-                        Post-release dispute
+                      <span className="inline-flex items-center gap-1 rounded-full border border-danger-line bg-danger-soft px-2 py-0.5 text-[10px] font-semibold text-danger">
+                        <span aria-hidden="true" className="h-1 w-1 rounded-full bg-danger" />
+                        Post-release
                       </span>
                     ) : (
-                      <span className="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-800 ring-1 ring-inset ring-indigo-200">
-                        Pre-release dispute
+                      <span className="inline-flex items-center gap-1 rounded-full border border-pine-mist/60 bg-pine-soft px-2 py-0.5 text-[10px] font-semibold text-pine">
+                        <span aria-hidden="true" className="h-1 w-1 rounded-full bg-pine" />
+                        Pre-release
                       </span>
                     )}
-                    <span className="ml-auto text-[11px] text-slate-500">
+                    <span className="hl-num ml-auto text-[10.5px] text-ink-faint">
                       {formatDateTime(dispute.createdAt)}
                     </span>
                   </div>
 
-                  <p className="mt-3 text-sm font-semibold text-slate-900">{dispute.reason}</p>
-                  <p className="mt-1 text-[11px] text-slate-500">
-                    Booking <span className="font-mono">{dispute.bookingId.slice(0, 8)}…</span> ·
-                    opened by{' '}
-                    <span className="font-mono">{dispute.openedByUserId.slice(0, 8)}…</span>
+                  <p className="mt-2.5 text-[12.5px] leading-5 font-semibold text-ink">
+                    {dispute.reason}
+                  </p>
+                  <p className="mt-0.5 text-[10.5px] text-ink-muted">
+                    Booking{' '}
+                    <span className="hl-num text-ink-secondary">
+                      {dispute.bookingId.slice(0, 8)}…
+                    </span>{' '}
+                    · opened by{' '}
+                    <span className="hl-num text-ink-secondary">
+                      {dispute.openedByUserId.slice(0, 8)}…
+                    </span>
                   </p>
 
                   {dispute.status === 'resolved' ? (
-                    <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-[11px] text-emerald-900">
-                      <p className="font-semibold">
-                        Resolution: {dispute.resolution ? RESOLUTION_LABELS[dispute.resolution] : '—'}
+                    <div className="mt-3 rounded-lg border border-trust-line bg-trust-soft p-3">
+                      <p className="text-[11px] font-semibold text-trust">
+                        Resolution:{' '}
+                        {dispute.resolution ? RESOLUTION_LABELS[dispute.resolution] : '—'}
                       </p>
-                      <p className="mt-1 font-mono">
+                      <p className="hl-num mt-1 text-[10.5px] text-trust/85">
                         Refund {formatMoney(dispute.refundAmountMinor)} · Release{' '}
                         {formatMoney(dispute.releaseAmountMinor)}
                       </p>
                       {dispute.resolutionNotes ? (
-                        <p className="mt-1 text-emerald-800">{dispute.resolutionNotes}</p>
+                        <p className="mt-1 text-[10.5px] leading-4 text-ink-secondary">
+                          {dispute.resolutionNotes}
+                        </p>
                       ) : null}
-                      <p className="mt-1 text-emerald-700">
+                      <p className="hl-num mt-1 text-[10px] text-trust/75">
                         Resolved {formatDateTime(dispute.resolvedAt)}
                       </p>
                     </div>
                   ) : (
-                    <div className="mt-3 flex flex-wrap gap-2">
+                    <div className="mt-3 flex flex-wrap gap-1.5">
                       <button
                         type="button"
                         onClick={() => openResolve(dispute)}
@@ -237,7 +250,7 @@ export function DisputesTab() {
                         onClick={() => openWriteOff(dispute)}
                         className={secondaryButtonClass}
                       >
-                        Write Off Uncollectible Deficit
+                        Write Off Deficit
                       </button>
                     </div>
                   )}
@@ -249,7 +262,7 @@ export function DisputesTab() {
       </SectionCard>
 
       {resolveTarget ? (
-        <Modal
+        <ModalShell
           title="Resolve Dispute"
           description="The server validates splits against the snapshotted booking price and posts the ledger legs atomically."
           onClose={closeResolve}
@@ -274,12 +287,16 @@ export function DisputesTab() {
               <ErrorMessage message={resolveMutation.error.message} />
             ) : null}
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
-              <p className="font-semibold text-slate-900">{resolveTarget.reason}</p>
-              <p className="mt-1">
+            <div className="rounded-xl border border-line bg-linen/50 p-3.5">
+              <p className="text-[12px] leading-5 font-semibold text-ink">{resolveTarget.reason}</p>
+              <p className="mt-1 text-[11px] leading-4 text-ink-secondary">
                 {resolveTarget.openedAfterRelease
                   ? 'Opened after escrow release — platform fee revenue stays irrevocable.'
                   : 'Opened before escrow release — funds are still held in escrow.'}
+              </p>
+              <p className="hl-num mt-1.5 text-[10.5px] text-ink-faint">
+                Booking {resolveTarget.bookingId.slice(0, 8)}… ·{' '}
+                {formatDateTime(resolveTarget.createdAt)}
               </p>
             </div>
 
@@ -288,7 +305,7 @@ export function DisputesTab() {
                 id="dispute-resolution"
                 value={resolution}
                 onChange={(event) => setResolution(event.target.value as DisputeResolution)}
-                className={inputClass}
+                className={selectClass}
               >
                 {DISPUTE_RESOLUTIONS.map((option) => (
                   <option key={option} value={option}>
@@ -316,7 +333,7 @@ export function DisputesTab() {
                   required
                   hint="Credited to provider payable after platform fee."
                 />
-                <p className="text-[11px] text-slate-500 sm:col-span-2">
+                <p className="text-[10.5px] leading-4 text-ink-muted sm:col-span-2">
                   Refund + release must equal the booking price. Enter amounts in dollars or exact
                   minor units.
                 </p>
@@ -338,14 +355,15 @@ export function DisputesTab() {
               />
             </FormField>
           </div>
-        </Modal>
+        </ModalShell>
       ) : null}
 
       {writeOffTarget ? (
-        <Modal
+        <ModalShell
           title="Write Off Uncollectible Deficit"
           description="Posts Dr platform_dispute_loss / Cr provider_payable for an unrecoverable negative provider balance."
           onClose={closeWriteOff}
+          tone="danger"
           footer={
             <>
               <button type="button" onClick={closeWriteOff} className={secondaryButtonClass}>
@@ -372,6 +390,14 @@ export function DisputesTab() {
               <ErrorMessage message={writeOffMutation.error.message} />
             ) : null}
 
+            <div className="rounded-xl border border-danger-line bg-danger-soft px-3.5 py-3">
+              <p className="hl-eyebrow text-danger">Dispute loss posting</p>
+              <p className="mt-0.5 text-[11px] leading-4 text-ink-secondary">
+                This entry increases platform dispute loss and clears the provider payable deficit.
+                It cannot be reversed — only compensated.
+              </p>
+            </div>
+
             <MoneyInput
               id="dispute-writeoff-amount"
               label="Deficit amount"
@@ -396,7 +422,7 @@ export function DisputesTab() {
               />
             </FormField>
           </div>
-        </Modal>
+        </ModalShell>
       ) : null}
     </div>
   );

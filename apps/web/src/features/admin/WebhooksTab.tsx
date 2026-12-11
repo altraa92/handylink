@@ -9,8 +9,12 @@ import {
   SectionCard,
   SuccessMessage,
   formatDateTime,
-  inputClass,
-  secondaryButtonClass,
+  selectClass,
+  tableActionClass,
+  tableClass,
+  tableRowClass,
+  tdClass,
+  thClass,
 } from './ui';
 
 type WebhookFilter = 'all' | 'dead_lettered' | 'failed' | 'processed' | 'received';
@@ -50,6 +54,7 @@ export function WebhooksTab() {
 
   const webhooks = webhooksQuery.data?.data ?? [];
   const meta = webhooksQuery.data?.meta ?? { page, limit: PAGE_LIMIT, total: 0 };
+  const deadLetterCount = webhooks.filter((event) => event.status === 'dead_lettered').length;
 
   return (
     <div className="space-y-4">
@@ -60,13 +65,20 @@ export function WebhooksTab() {
         title="Webhook Log & Replay"
         description="Every inbound provider webhook is persisted with attempts and the last error. Replay re-runs the handler through the same idempotent processing pipeline."
         actions={
-          <span className="text-xs font-semibold text-slate-500">
-            {meta.total} event{meta.total === 1 ? '' : 's'}
-          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {deadLetterCount > 0 ? (
+              <span className="hl-num rounded-full border border-danger-line bg-danger-soft px-2.5 py-1 text-[10.5px] font-semibold text-danger">
+                {deadLetterCount} dead-lettered on this page
+              </span>
+            ) : null}
+            <span className="hl-num rounded-full border border-line bg-linen px-2.5 py-1 text-[10.5px] font-semibold text-ink-secondary">
+              {meta.total} event{meta.total === 1 ? '' : 's'}
+            </span>
+          </div>
         }
       >
-        <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap gap-2">
+        <div className="mb-3 flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap gap-1.5">
             {WEBHOOK_FILTERS.map((option) => (
               <FilterChip
                 key={option.value}
@@ -80,7 +92,10 @@ export function WebhooksTab() {
             ))}
           </div>
           <div className="flex items-center gap-2">
-            <label htmlFor="webhook-provider-filter" className="text-xs font-semibold text-slate-600">
+            <label
+              htmlFor="webhook-provider-filter"
+              className="text-[11px] font-semibold text-ink-secondary"
+            >
               Provider
             </label>
             <select
@@ -90,7 +105,7 @@ export function WebhooksTab() {
                 setProviderFilter(event.target.value as 'all' | 'stripe' | 'manual');
                 setPage(1);
               }}
-              className={`${inputClass} w-40`}
+              className={`${selectClass} w-40`}
             >
               <option value="all">All providers</option>
               <option value="stripe">Stripe</option>
@@ -120,74 +135,100 @@ export function WebhooksTab() {
 
         {webhooks.length > 0 ? (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
+            <table className={tableClass}>
               <thead>
-                <tr className="text-[11px] uppercase tracking-wide text-slate-500">
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                <tr>
+                  <th scope="col" className={thClass}>
                     Event
                   </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                  <th scope="col" className={thClass}>
                     External ID
                   </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                  <th scope="col" className={thClass}>
                     Attempts
                   </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                  <th scope="col" className={thClass}>
                     Status
                   </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                  <th scope="col" className={thClass}>
                     Last error
                   </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                  <th scope="col" className={thClass}>
                     Received
                   </th>
-                  <th scope="col" className="px-3 py-2 text-right font-semibold">
+                  <th scope="col" className={`${thClass} text-right`}>
                     Action
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody>
                 {webhooks.map((event) => {
                   const isReplaying =
                     replayMutation.isPending && replayMutation.variables === event.id;
+                  const deadLettered = event.status === 'dead_lettered';
+                  const attemptPct = Math.min(
+                    100,
+                    Math.round((event.attempts / Math.max(1, event.maxAttempts)) * 100),
+                  );
                   return (
-                    <tr key={event.id} className="align-top hover:bg-slate-50">
-                      <td className="px-3 py-3">
-                        <p className="font-semibold text-slate-900">{event.eventType}</p>
-                        <p className="text-[11px] text-slate-500">{event.provider}</p>
+                    <tr
+                      key={event.id}
+                      className={`${tableRowClass} ${deadLettered ? 'bg-danger-soft/45' : ''}`}
+                    >
+                      <td className={tdClass}>
+                        <p className="text-[11.5px] font-semibold text-ink">{event.eventType}</p>
+                        <p className="text-[10.5px] text-ink-muted">{event.provider}</p>
                       </td>
-                      <td className="px-3 py-3">
-                        <p className="max-w-[14rem] truncate font-mono text-[11px] text-slate-600" title={event.externalEventId}>
+                      <td className={tdClass}>
+                        <p
+                          className="hl-num max-w-[14rem] truncate text-[10.5px] text-ink-secondary"
+                          title={event.externalEventId}
+                        >
                           {event.externalEventId}
                         </p>
                       </td>
-                      <td className="px-3 py-3 font-mono text-[11px] text-slate-700">
-                        {event.attempts}/{event.maxAttempts}
+                      <td className={tdClass}>
+                        <p className="hl-num text-[10.5px] font-semibold text-ink-secondary">
+                          {event.attempts}/{event.maxAttempts}
+                        </p>
+                        <span
+                          aria-hidden="true"
+                          className="mt-1 block h-1 w-16 overflow-hidden rounded-full bg-linen"
+                        >
+                          <span
+                            className={`block h-full rounded-full ${
+                              deadLettered ? 'bg-danger' : 'bg-trust'
+                            }`}
+                            style={{ width: `${attemptPct}%` }}
+                          />
+                        </span>
                       </td>
-                      <td className="px-3 py-3">
+                      <td className={tdClass}>
                         <StatusBadge status={event.status} />
                       </td>
-                      <td className="px-3 py-3">
+                      <td className={tdClass}>
                         {event.lastError ? (
                           <p
-                            className="max-w-[18rem] text-[11px] leading-relaxed text-rose-700"
+                            className="max-w-[18rem] text-[10.5px] leading-4 text-danger"
                             title={event.lastError}
                           >
                             {event.lastError}
                           </p>
                         ) : (
-                          <span className="text-[11px] text-slate-400">—</span>
+                          <span className="text-[10.5px] text-ink-faint">—</span>
                         )}
                       </td>
-                      <td className="px-3 py-3 whitespace-nowrap text-slate-600">
-                        {formatDateTime(event.createdAt)}
+                      <td className={tdClass}>
+                        <span className="hl-num text-[10.5px] whitespace-nowrap text-ink-secondary">
+                          {formatDateTime(event.createdAt)}
+                        </span>
                       </td>
-                      <td className="px-3 py-3 text-right">
+                      <td className={`${tdClass} text-right`}>
                         <button
                           type="button"
                           onClick={() => replay(event)}
                           disabled={isReplaying}
-                          className={secondaryButtonClass}
+                          className={tableActionClass}
                         >
                           {isReplaying ? 'Replaying…' : 'Replay'}
                         </button>

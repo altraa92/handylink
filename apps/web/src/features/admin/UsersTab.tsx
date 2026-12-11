@@ -6,7 +6,7 @@ import { EmptyState, ErrorState, LoadingSkeleton, StatusBadge } from '../../comp
 import {
   ErrorMessage,
   FormField,
-  Modal,
+  ModalShell,
   PageControls,
   SectionCard,
   SuccessMessage,
@@ -15,7 +15,13 @@ import {
   inputClass,
   primaryButtonClass,
   secondaryButtonClass,
+  selectClass,
   shortId,
+  tableClass,
+  tableDangerActionClass,
+  tableRowClass,
+  tdClass,
+  thClass,
 } from './ui';
 
 type RoleFilter = 'all' | UserRole;
@@ -92,12 +98,12 @@ export function UsersTab() {
         title="Users"
         description="Search the directory by name or email and pseudonymize PII on request. Erasure is irreversible and recorded in the audit trail."
         actions={
-          <span className="text-xs font-semibold text-slate-500">
+          <span className="hl-num rounded-full border border-line bg-linen px-2.5 py-1 text-[10.5px] font-semibold text-ink-secondary">
             {usersMeta.total} user{usersMeta.total === 1 ? '' : 's'}
           </span>
         }
       >
-        <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <div className="mb-3">
           <form onSubmit={applySearch} className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-end">
             <div className="flex-1">
               <FormField label="Search" htmlFor="admin-user-search">
@@ -120,7 +126,7 @@ export function UsersTab() {
                     setRoleFilter(event.target.value as RoleFilter);
                     setUsersPage(1);
                   }}
-                  className={inputClass}
+                  className={selectClass}
                 >
                   {(['all', ...USER_ROLES] as RoleFilter[]).map((role) => (
                     <option key={role} value={role}>
@@ -170,55 +176,65 @@ export function UsersTab() {
 
         {users.length > 0 ? (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
+            <table className={tableClass}>
               <thead>
-                <tr className="text-[11px] uppercase tracking-wide text-slate-500">
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                <tr>
+                  <th scope="col" className={thClass}>
                     User
                   </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                  <th scope="col" className={thClass}>
                     Role
                   </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                  <th scope="col" className={thClass}>
                     Email verified
                   </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                  <th scope="col" className={thClass}>
                     Timezone
                   </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                  <th scope="col" className={thClass}>
                     Joined
                   </th>
-                  <th scope="col" className="px-3 py-2 text-right font-semibold">
+                  <th scope="col" className={`${thClass} text-right`}>
                     Action
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody>
                 {users.map((user) => (
-                  <tr key={user.id} className="hover:bg-slate-50">
-                    <td className="px-3 py-3">
-                      <p className="font-semibold text-slate-900">{user.fullName}</p>
-                      <p className="text-[11px] text-slate-500">{user.email}</p>
-                      <p className="mt-0.5 font-mono text-[10px] text-slate-400">
+                  <tr key={user.id} className={tableRowClass}>
+                    <td className={tdClass}>
+                      <p className="text-[12px] font-semibold text-ink">{user.fullName}</p>
+                      <p className="text-[10.5px] text-ink-muted">{user.email}</p>
+                      <p className="hl-num mt-0.5 text-[10px] text-ink-faint">
                         {user.id.slice(0, 8)}…
                       </p>
                     </td>
-                    <td className="px-3 py-3">
+                    <td className={tdClass}>
                       <StatusBadge status={user.role} />
                     </td>
-                    <td className="px-3 py-3 text-slate-600">
-                      {user.emailVerifiedAt ? formatDateTime(user.emailVerifiedAt) : 'Unverified'}
+                    <td className={tdClass}>
+                      {user.emailVerifiedAt ? (
+                        <span className="hl-num text-[10.5px] text-ink-secondary">
+                          {formatDateTime(user.emailVerifiedAt)}
+                        </span>
+                      ) : (
+                        <span className="text-[10.5px] text-amber-warm">Unverified</span>
+                      )}
                     </td>
-                    <td className="px-3 py-3 text-slate-600">{user.timezone}</td>
-                    <td className="px-3 py-3 whitespace-nowrap text-slate-600">
-                      {formatDateTime(user.createdAt)}
+                    <td className={`${tdClass} hl-num text-[10.5px] text-ink-secondary`}>
+                      {user.timezone}
                     </td>
-                    <td className="px-3 py-3 text-right">
+                    <td className={tdClass}>
+                      <span className="hl-num text-[10.5px] whitespace-nowrap text-ink-secondary">
+                        {formatDateTime(user.createdAt)}
+                      </span>
+                    </td>
+                    <td className={`${tdClass} text-right`}>
                       <button
                         type="button"
                         onClick={() => openErase(user)}
                         disabled={user.deletedAt !== null}
-                        className={dangerButtonClass}
+                        className={tableDangerActionClass}
                       >
                         Erase PII
                       </button>
@@ -244,15 +260,20 @@ export function UsersTab() {
         title="Immutable Audit Logs"
         description="Append-only record of privileged reads and administrative mutations. Newest entries first."
         actions={
-          <button
-            type="button"
-            onClick={() => {
-              void auditQuery.refetch();
-            }}
-            className={secondaryButtonClass}
-          >
-            Refresh
-          </button>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="hl-num rounded-full border border-line bg-linen px-2.5 py-1 text-[10.5px] font-semibold text-ink-secondary">
+              {auditMeta.total} entries
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                void auditQuery.refetch();
+              }}
+              className={secondaryButtonClass}
+            >
+              Refresh
+            </button>
+          </div>
         }
       >
         {auditQuery.isPending ? <LoadingSkeleton rows={5} /> : null}
@@ -276,50 +297,50 @@ export function UsersTab() {
 
         {auditLogs.length > 0 ? (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
+            <table className={tableClass}>
               <thead>
-                <tr className="text-[11px] uppercase tracking-wide text-slate-500">
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                <tr>
+                  <th scope="col" className={thClass}>
                     When
                   </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                  <th scope="col" className={thClass}>
                     Action
                   </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                  <th scope="col" className={thClass}>
                     Actor
                   </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                  <th scope="col" className={thClass}>
                     Target
                   </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                  <th scope="col" className={thClass}>
                     Metadata
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody>
                 {auditLogs.map((log) => (
-                  <tr key={log.id} className="align-top hover:bg-slate-50">
-                    <td className="px-3 py-3 whitespace-nowrap text-slate-600">
-                      {formatDateTime(log.createdAt)}
+                  <tr key={log.id} className={tableRowClass}>
+                    <td className={tdClass}>
+                      <span className="hl-num text-[10.5px] whitespace-nowrap text-ink-secondary">
+                        {formatDateTime(log.createdAt)}
+                      </span>
                     </td>
-                    <td className="px-3 py-3">
-                      <p className="font-mono text-[11px] font-semibold text-slate-900">
-                        {log.action}
-                      </p>
+                    <td className={tdClass}>
+                      <p className="hl-num text-[10.5px] font-semibold text-ink">{log.action}</p>
                     </td>
-                    <td className="px-3 py-3 font-mono text-[11px] text-slate-600">
+                    <td className={`${tdClass} hl-num text-[10.5px] text-ink-secondary`}>
                       {log.actorUserId ? shortId(log.actorUserId, 12) : 'system'}
                     </td>
-                    <td className="px-3 py-3 text-slate-600">
-                      <p>{log.targetType}</p>
+                    <td className={tdClass}>
+                      <p className="text-[10.5px] text-ink-secondary">{log.targetType}</p>
                       {log.targetId ? (
-                        <p className="font-mono text-[10px] text-slate-400">
+                        <p className="hl-num text-[10px] text-ink-faint">
                           {shortId(log.targetId, 12)}
                         </p>
                       ) : null}
                     </td>
-                    <td className="px-3 py-3">
-                      <code className="block max-w-[24rem] truncate rounded bg-slate-100 px-2 py-1 font-mono text-[10px] text-slate-700">
+                    <td className={tdClass}>
+                      <code className="hl-num block max-w-[24rem] truncate rounded-md border border-line bg-linen/70 px-2 py-1 text-[10px] text-ink-secondary">
                         {JSON.stringify(log.metadataJson)}
                       </code>
                     </td>
@@ -341,10 +362,11 @@ export function UsersTab() {
       </SectionCard>
 
       {eraseTarget ? (
-        <Modal
+        <ModalShell
           title={`Erase PII — ${eraseTarget.fullName}`}
           description="This action is irreversible and writes an immutable audit entry."
           onClose={closeErase}
+          tone="danger"
           footer={
             <>
               <button type="button" onClick={closeErase} className={secondaryButtonClass}>
@@ -366,15 +388,30 @@ export function UsersTab() {
               <ErrorMessage message={eraseMutation.error.message} />
             ) : null}
 
-            <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-900">
-              <p className="font-bold">What will be pseudonymized</p>
-              <ul className="mt-2 list-disc space-y-1 pl-4">
+            <div className="rounded-xl border border-danger-line bg-danger-soft p-4">
+              <p className="text-[11.5px] font-bold text-danger">What will be pseudonymized</p>
+              <ul className="mt-2 list-disc space-y-1 pl-4 text-[10.5px] leading-4 text-ink-secondary">
                 <li>Email replaced with an anonymized address</li>
                 <li>Name, phone and avatar removed</li>
                 <li>Password hash and Google identity cleared</li>
                 <li>Outstanding auth tokens revoked</li>
               </ul>
             </div>
+
+            <dl className="grid grid-cols-2 gap-2.5 rounded-xl border border-line bg-linen/50 p-3.5">
+              <div>
+                <dt className="hl-eyebrow text-ink-muted">Account</dt>
+                <dd className="mt-0.5 truncate text-[11px] font-medium text-ink-secondary">
+                  {eraseTarget.email}
+                </dd>
+              </div>
+              <div>
+                <dt className="hl-eyebrow text-ink-muted">User id</dt>
+                <dd className="hl-num mt-0.5 text-[10.5px] text-ink-secondary">
+                  {shortId(eraseTarget.id, 12)}
+                </dd>
+              </div>
+            </dl>
 
             <FormField
               label="Type ERASE to confirm"
@@ -392,7 +429,7 @@ export function UsersTab() {
               />
             </FormField>
           </div>
-        </Modal>
+        </ModalShell>
       ) : null}
     </div>
   );

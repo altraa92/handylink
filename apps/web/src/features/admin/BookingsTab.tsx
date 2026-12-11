@@ -7,7 +7,7 @@ import {
   ErrorMessage,
   FilterChip,
   FormField,
-  Modal,
+  ModalShell,
   SectionCard,
   SuccessMessage,
   dangerButtonClass,
@@ -16,6 +16,12 @@ import {
   inputClass,
   secondaryButtonClass,
   successButtonClass,
+  tableClass,
+  tableDangerActionClass,
+  tableRowClass,
+  tableTrustActionClass,
+  tdClass,
+  thClass,
 } from './ui';
 
 type BookingFilter = 'all' | BookingStatus;
@@ -36,6 +42,7 @@ export function BookingsTab() {
   const rejectMutation = useRejectManualPayment();
 
   const [rejectTarget, setRejectTarget] = useState<AdminBooking | null>(null);
+  const [approveTarget, setApproveTarget] = useState<AdminBooking | null>(null);
   const [rejectReason, setRejectReason] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -46,6 +53,21 @@ export function BookingsTab() {
         setNotice(`Manual payment approved — booking ${booking.bookingCode} is now confirmed.`);
       },
     });
+  };
+
+  const openApprove = (booking: AdminBooking) => {
+    setApproveTarget(booking);
+    approveMutation.reset();
+  };
+
+  const closeApprove = () => {
+    setApproveTarget(null);
+  };
+
+  const submitApprove = () => {
+    if (!approveTarget) return;
+    approve(approveTarget);
+    closeApprove();
   };
 
   const openReject = (booking: AdminBooking) => {
@@ -75,6 +97,8 @@ export function BookingsTab() {
     );
   };
 
+  const totalBookings = bookingsQuery.data?.meta.total ?? 0;
+
   return (
     <div className="space-y-4">
       {notice ? <SuccessMessage message={notice} /> : null}
@@ -84,13 +108,12 @@ export function BookingsTab() {
         title="Bookings & Manual Transfers"
         description="Approve or reject bank-transfer proofs waiting for manual review. Rejecting a proof expires the booking and frees the provider slot."
         actions={
-          <span className="text-xs font-semibold text-slate-500">
-            {bookingsQuery.data?.meta.total ?? 0} booking
-            {(bookingsQuery.data?.meta.total ?? 0) === 1 ? '' : 's'}
+          <span className="hl-num rounded-full border border-line bg-linen px-2.5 py-1 text-[10.5px] font-semibold text-ink-secondary">
+            {totalBookings} booking{totalBookings === 1 ? '' : 's'}
           </span>
         }
       >
-        <div className="mb-4 flex flex-wrap gap-2">
+        <div className="mb-3 flex flex-wrap gap-1.5">
           {BOOKING_FILTERS.map((option) => (
             <FilterChip
               key={option.value}
@@ -122,108 +145,117 @@ export function BookingsTab() {
 
         {bookingsQuery.data && bookingsQuery.data.data.length > 0 ? (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
+            <table className={tableClass}>
               <thead>
-                <tr className="text-[11px] uppercase tracking-wide text-slate-500">
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                <tr>
+                  <th scope="col" className={thClass}>
                     Booking
                   </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                  <th scope="col" className={thClass}>
                     Participants
                   </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                  <th scope="col" className={thClass}>
                     Schedule
                   </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                  <th scope="col" className={`${thClass} text-right`}>
                     Amount
                   </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                  <th scope="col" className={thClass}>
                     Payment
                   </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                  <th scope="col" className={thClass}>
                     Status
                   </th>
-                  <th scope="col" className="px-3 py-2 text-right font-semibold">
+                  <th scope="col" className={`${thClass} text-right`}>
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody>
                 {bookingsQuery.data.data.map((booking) => {
                   const isBusy =
                     approveMutation.isPending && approveMutation.variables === booking.id;
+                  const awaitingReview = booking.status === 'payment_pending_review';
                   return (
-                    <tr key={booking.id} className="align-top hover:bg-slate-50">
-                      <td className="px-3 py-3">
-                        <p className="font-mono text-xs font-bold text-slate-900">
+                    <tr
+                      key={booking.id}
+                      className={`${tableRowClass} ${awaitingReview ? 'bg-amber-soft/40' : ''}`}
+                    >
+                      <td className={tdClass}>
+                        <p className="hl-num text-[11.5px] font-bold text-ink">
                           {booking.bookingCode}
                         </p>
-                        <p className="mt-0.5 max-w-[14rem] truncate text-[11px] text-slate-500">
+                        <p className="mt-0.5 max-w-[14rem] truncate text-[10.5px] text-ink-muted">
                           {booking.serviceTitle}
                         </p>
                       </td>
-                      <td className="px-3 py-3">
-                        <p className="font-semibold text-slate-900">{booking.customerName}</p>
-                        <p className="text-[11px] text-slate-500">{booking.customerEmail}</p>
-                        <p className="mt-1 text-[11px] text-slate-500">
-                          Provider: <span className="font-medium">{booking.providerName}</span>
+                      <td className={tdClass}>
+                        <p className="text-[12px] font-semibold text-ink">{booking.customerName}</p>
+                        <p className="text-[10.5px] text-ink-muted">{booking.customerEmail}</p>
+                        <p className="mt-0.5 text-[10.5px] text-ink-faint">
+                          Provider:{' '}
+                          <span className="font-medium text-ink-secondary">{booking.providerName}</span>
                         </p>
                       </td>
-                      <td className="px-3 py-3 text-slate-600">
-                        <p>{formatDateTime(booking.startsAt)}</p>
-                        <p className="text-[11px] text-slate-500">
+                      <td className={tdClass}>
+                        <p className="hl-num text-[11px] text-ink-secondary">
+                          {formatDateTime(booking.startsAt)}
+                        </p>
+                        <p className="hl-num text-[10px] text-ink-faint">
                           ends {formatDateTime(booking.endsAt)}
                         </p>
                       </td>
-                      <td className="px-3 py-3">
-                        <p className="font-mono font-bold text-slate-900">
+                      <td className={`${tdClass} text-right`}>
+                        <p className="hl-num text-[11.5px] font-bold text-ink">
                           {formatMoney(booking.priceMinor)}
                         </p>
-                        <p className="text-[11px] uppercase text-slate-500">{booking.currency}</p>
+                        <p className="text-[10px] text-ink-faint uppercase">{booking.currency}</p>
                       </td>
-                      <td className="px-3 py-3">
-                        <p className="text-slate-700">{booking.paymentProvider ?? '—'}</p>
+                      <td className={tdClass}>
+                        <p className="text-[11px] text-ink-secondary">
+                          {booking.paymentProvider ?? '—'}
+                        </p>
                         {booking.manualBankRef ? (
-                          <p className="mt-0.5 font-mono text-[11px] text-slate-500">
+                          <p className="hl-num mt-0.5 text-[10.5px] text-ink-muted">
                             ref {booking.manualBankRef}
                           </p>
                         ) : null}
                         {booking.manualProofS3Key ? (
-                          <span className="mt-1 inline-flex rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-200">
+                          <span className="mt-1 inline-flex rounded-md border border-copper-line bg-copper-soft px-1.5 py-0.5 text-[10px] font-semibold text-copper">
                             Proof on file
                           </span>
                         ) : null}
                       </td>
-                      <td className="px-3 py-3">
+                      <td className={tdClass}>
                         <StatusBadge status={booking.status} />
                         {booking.manualRejectionReason ? (
-                          <p className="mt-1 max-w-[12rem] text-[11px] text-rose-700">
+                          <p className="mt-1 max-w-[12rem] text-[10.5px] leading-4 text-danger">
                             {booking.manualRejectionReason}
                           </p>
                         ) : null}
                       </td>
-                      <td className="px-3 py-3">
-                        {booking.status === 'payment_pending_review' ? (
-                          <div className="flex flex-col items-stretch gap-2">
+                      <td className={`${tdClass} text-right`}>
+                        {awaitingReview ? (
+                          <div className="flex flex-col items-stretch gap-1.5">
                             <button
                               type="button"
-                              onClick={() => approve(booking)}
+                              onClick={() => openApprove(booking)}
                               disabled={isBusy}
-                              className={successButtonClass}
+                              className={tableTrustActionClass}
                             >
-                              {isBusy ? 'Approving…' : 'Approve Manual Payment'}
+                              {isBusy ? 'Approving…' : 'Approve'}
                             </button>
                             <button
                               type="button"
                               onClick={() => openReject(booking)}
                               disabled={isBusy}
-                              className={dangerButtonClass}
+                              className={tableDangerActionClass}
                             >
-                              Reject Manual Payment
+                              Reject
                             </button>
                           </div>
                         ) : (
-                          <p className="text-right text-[11px] text-slate-400">No action needed</p>
+                          <p className="text-[10.5px] text-ink-faint">No action needed</p>
                         )}
                       </td>
                     </tr>
@@ -235,11 +267,74 @@ export function BookingsTab() {
         ) : null}
       </SectionCard>
 
+      {approveTarget ? (
+        <ModalShell
+          title={`Approve manual payment — ${approveTarget.bookingCode}`}
+          description="Confirming captures the manual transfer, confirms the booking and posts the escrow ledger legs atomically."
+          onClose={closeApprove}
+          footer={
+            <>
+              <button type="button" onClick={closeApprove} className={secondaryButtonClass}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={submitApprove}
+                disabled={approveMutation.isPending}
+                className={successButtonClass}
+              >
+                {approveMutation.isPending ? 'Approving…' : 'Approve Manual Payment'}
+              </button>
+            </>
+          }
+        >
+          <div className="space-y-4">
+            {approveMutation.isError ? (
+              <ErrorMessage message={approveMutation.error.message} />
+            ) : null}
+            <div className="rounded-xl border border-trust-line bg-trust-soft px-3.5 py-3">
+              <p className="hl-eyebrow text-trust">Funds verified</p>
+              <p className="mt-0.5 text-[11px] leading-4 text-ink-secondary">
+                The bank reference is matched to the received transfer. Approval moves the booking to
+                confirmed and locks the price snapshot.
+              </p>
+            </div>
+            <dl className="grid grid-cols-2 gap-2.5 rounded-xl border border-line bg-linen/50 p-3.5">
+              <div>
+                <dt className="hl-eyebrow text-ink-muted">Amount</dt>
+                <dd className="hl-num mt-0.5 text-sm font-semibold text-ink">
+                  {formatMoney(approveTarget.priceMinor)}
+                </dd>
+              </div>
+              <div>
+                <dt className="hl-eyebrow text-ink-muted">Bank reference</dt>
+                <dd className="hl-num mt-0.5 text-sm font-semibold text-ink">
+                  {approveTarget.manualBankRef ?? '—'}
+                </dd>
+              </div>
+              <div>
+                <dt className="hl-eyebrow text-ink-muted">Customer</dt>
+                <dd className="mt-0.5 truncate text-[11px] font-medium text-ink-secondary">
+                  {approveTarget.customerName}
+                </dd>
+              </div>
+              <div>
+                <dt className="hl-eyebrow text-ink-muted">Provider</dt>
+                <dd className="mt-0.5 truncate text-[11px] font-medium text-ink-secondary">
+                  {approveTarget.providerName}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </ModalShell>
+      ) : null}
+
       {rejectTarget ? (
-        <Modal
+        <ModalShell
           title={`Reject manual payment — ${rejectTarget.bookingCode}`}
           description="The booking transitions to expired and the provider slot is released. The customer is notified with this reason."
           onClose={closeReject}
+          tone="danger"
           footer={
             <>
               <button type="button" onClick={closeReject} className={secondaryButtonClass}>
@@ -260,17 +355,23 @@ export function BookingsTab() {
             {rejectMutation.isError ? (
               <ErrorMessage message={rejectMutation.error.message} />
             ) : null}
-            <dl className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
+            <dl className="grid grid-cols-2 gap-2.5 rounded-xl border border-line bg-linen/50 p-3.5">
               <div>
-                <dt className="text-slate-500">Amount</dt>
-                <dd className="font-mono font-bold text-slate-900">
+                <dt className="hl-eyebrow text-ink-muted">Amount</dt>
+                <dd className="hl-num mt-0.5 text-sm font-semibold text-ink">
                   {formatMoney(rejectTarget.priceMinor)}
                 </dd>
               </div>
               <div>
-                <dt className="text-slate-500">Bank reference</dt>
-                <dd className="font-mono font-semibold text-slate-900">
+                <dt className="hl-eyebrow text-ink-muted">Bank reference</dt>
+                <dd className="hl-num mt-0.5 text-sm font-semibold text-ink">
                   {rejectTarget.manualBankRef ?? '—'}
+                </dd>
+              </div>
+              <div className="col-span-2">
+                <dt className="hl-eyebrow text-ink-muted">Customer</dt>
+                <dd className="mt-0.5 text-[11.5px] font-medium text-ink-secondary">
+                  {rejectTarget.customerName} · {rejectTarget.customerEmail}
                 </dd>
               </div>
             </dl>
@@ -289,7 +390,7 @@ export function BookingsTab() {
               />
             </FormField>
           </div>
-        </Modal>
+        </ModalShell>
       ) : null}
     </div>
   );
