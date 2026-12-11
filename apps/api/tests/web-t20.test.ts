@@ -21,8 +21,9 @@ function readAllFiles(dir: string): string {
 describe('T20 — Senior Frontend Design System & Bespoke SVG Craft Overhaul', () => {
   it('loads custom typography and defines semantic design tokens in index.css', () => {
     const html = fs.readFileSync(path.join(webDir, 'index.html'), 'utf8');
-    expect(html).toContain('Plus Jakarta Sans');
-    expect(html).toContain('JetBrains Mono');
+    expect(html).toMatch(/Plus[+ ]Jakarta[+ ]Sans/);
+    expect(html).toMatch(/JetBrains[+ ]Mono/);
+    expect(html).toMatch(/Instrument[+ ]Serif/);
 
     const css = fs.readFileSync(path.join(webSrc, 'index.css'), 'utf8');
     expect(css).toContain('@theme');
