@@ -49,12 +49,16 @@ describe('T20 — Senior Frontend Design System & Bespoke SVG Craft Overhaul', (
     expect(discovery).toContain('CategoryIcon');
   });
 
-  it('eliminates the generic indigo- Tailwind AI template palette across redesigned surfaces', () => {
+  it('eliminates the generic indigo- Tailwind AI template palette across the entire frontend', () => {
     const dirs = [
       path.join(webSrc, 'components'),
       path.join(webSrc, 'features/discovery'),
       path.join(webSrc, 'features/auth'),
       path.join(webSrc, 'features/legal'),
+      path.join(webSrc, 'features/booking'),
+      path.join(webSrc, 'features/customer'),
+      path.join(webSrc, 'features/provider'),
+      path.join(webSrc, 'features/admin'),
     ];
     for (const dir of dirs) {
       const code = readAllFiles(dir);

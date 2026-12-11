@@ -1,12 +1,17 @@
-import {
-  formatMinorUsd,
-  SERVICE_CATEGORIES,
-  type ServiceCategory,
-} from '@handylink/shared';
+import { SERVICE_CATEGORIES, type ServiceCategory } from '@handylink/shared';
 import { useMemo, useState, type FormEvent } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useServicesSearch } from './api';
+import { CATEGORY_LABELS } from './catalog';
+import { ServiceCard } from './ServiceCard';
 import type { ServiceSearchParams, ServiceSortOption } from '../../api/types';
+import {
+  CategoryIcon,
+  HeroCraftSceneSvg,
+  IconCrosshair,
+  IconPin,
+  IconSearch,
+} from '../../components/BrandSvg';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/States';
 
 interface LocationPreset {
@@ -17,7 +22,7 @@ interface LocationPreset {
 }
 
 const LOCATION_PRESETS: LocationPreset[] = [
-  { id: 'anywhere', label: 'Anywhere (All locations)', lat: null, lng: null },
+  { id: 'anywhere', label: 'Anywhere', lat: null, lng: null },
   { id: 'sf', label: 'San Francisco, CA', lat: 37.7749, lng: -122.4194 },
   { id: 'nyc', label: 'New York, NY', lat: 40.7128, lng: -74.006 },
   { id: 'austin', label: 'Austin, TX', lat: 30.2672, lng: -97.7431 },
@@ -25,20 +30,15 @@ const LOCATION_PRESETS: LocationPreset[] = [
   { id: 'seattle', label: 'Seattle, WA', lat: 47.6062, lng: -122.3321 },
 ];
 
-const CATEGORY_LABELS: Record<ServiceCategory, string> = {
-  cleaning: 'Cleaning',
-  plumbing: 'Plumbing',
-  electrical: 'Electrical',
-  tutoring: 'Tutoring',
-};
-
 const SORT_OPTIONS: Array<{ value: ServiceSortOption; label: string }> = [
-  { value: 'recommended', label: 'Recommended (Pro boosted)' },
-  { value: 'distance', label: 'Distance (Nearest first)' },
-  { value: 'price_asc', label: 'Price: Low to High' },
-  { value: 'price_desc', label: 'Price: High to Low' },
-  { value: 'rating', label: 'Highest Rated' },
+  { value: 'recommended', label: 'Recommended' },
+  { value: 'distance', label: 'Nearest first' },
+  { value: 'price_asc', label: 'Price: low → high' },
+  { value: 'price_desc', label: 'Price: high → low' },
+  { value: 'rating', label: 'Highest rated' },
 ];
+
+const RADIUS_OPTIONS = [5, 10, 25, 50, 100];
 
 const PAGE_LIMIT = 12;
 
@@ -54,6 +54,17 @@ function isServiceCategory(val: string | null): val is ServiceCategory {
 
 function isSortOption(val: string | null): val is ServiceSortOption {
   return SORT_OPTIONS.some((opt) => opt.value === val);
+}
+
+const stripSelect =
+  'hl-select h-8 rounded-lg border border-[#E6E2DA] bg-white pl-2.5 text-[12.5px] font-medium text-[#171614] outline-none transition hover:border-[#D6D0C4] focus:border-[#0F241D] focus:shadow-[0_0_0_3px_rgb(15_36_29_/_0.12)] disabled:opacity-50';
+
+function categoryPillClass(active: boolean): string {
+  return `inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold transition ${
+    active
+      ? 'bg-[#0F241D] text-[#F7F5F0] shadow-sm'
+      : 'bg-white text-[#57534E] ring-1 ring-[#E6E2DA] ring-inset hover:bg-[#EFECE5] hover:text-[#171614]'
+  }`;
 }
 
 export function DiscoveryPage() {
@@ -83,6 +94,8 @@ export function DiscoveryPage() {
   );
   const [geoError, setGeoError] = useState<string | null>(null);
 
+  const hasLocation = lat !== undefined && lng !== undefined;
+
   const selectedPresetId = useMemo(() => {
     if (lat === undefined || lng === undefined) return 'anywhere';
     const match = LOCATION_PRESETS.find(
@@ -94,6 +107,11 @@ export function DiscoveryPage() {
     );
     return match ? match.id : 'custom';
   }, [lat, lng]);
+
+  const selectedPresetLabel =
+    selectedPresetId === 'custom'
+      ? 'your coordinates'
+      : (LOCATION_PRESETS.find((p) => p.id === selectedPresetId)?.label ?? 'Anywhere');
 
   const queryParams: ServiceSearchParams = useMemo(
     () => ({
@@ -132,19 +150,18 @@ export function DiscoveryPage() {
     setSearchParams(next);
   };
 
+  const dollarsToMinor = (raw: string): string | undefined => {
+    if (!raw.trim()) return undefined;
+    const val = Math.max(0, Math.round(Number(raw) * 100));
+    return Number.isFinite(val) ? String(val) : undefined;
+  };
+
   const handleSearchSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const minVal = minPriceDollars.trim()
-      ? Math.max(0, Math.round(Number(minPriceDollars) * 100))
-      : undefined;
-    const maxVal = maxPriceDollars.trim()
-      ? Math.max(0, Math.round(Number(maxPriceDollars) * 100))
-      : undefined;
-
     updateParams({
       q: searchInput.trim() || undefined,
-      minPrice: minVal !== undefined && Number.isFinite(minVal) ? String(minVal) : undefined,
-      maxPrice: maxVal !== undefined && Number.isFinite(maxVal) ? String(maxVal) : undefined,
+      minPrice: dollarsToMinor(minPriceDollars),
+      maxPrice: dollarsToMinor(maxPriceDollars),
     });
   };
 
@@ -206,205 +223,242 @@ export function DiscoveryPage() {
       minPriceMinor !== undefined ||
       maxPriceMinor !== undefined ||
       minRating !== undefined ||
-      (lat !== undefined && lng !== undefined),
+      hasLocation,
   );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* Hero & Search Bar */}
-      <section className="rounded-3xl bg-gradient-to-br from-indigo-700 via-indigo-600 to-slate-900 px-6 py-10 text-white shadow-md sm:px-10">
-        <div className="max-w-3xl">
-          <span className="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide text-indigo-100 backdrop-blur-xs">
-            Escrow-Protected Local Marketplace
-          </span>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-            Book verified local pros for home &amp; tutoring services
-          </h1>
-          <p className="mt-2 text-sm text-indigo-100 sm:text-base">
-            Compare transparent upfront prices, verified customer reviews, and real-time
-            availability with 100% escrow protection.
-          </p>
-        </div>
+    <div>
+      {/* ── Compact editorial split header ─────────────────────────────── */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 items-center gap-8 py-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:py-6">
+          <div className="min-w-0">
+            <p className="hl-eyebrow flex items-center gap-2 text-[#AE4B27]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#C85A32]" aria-hidden="true" />
+              Escrow-Protected Local Trades
+            </p>
+            <h1 className="mt-1.5 text-[26px] leading-[1.15] font-extrabold tracking-[-0.03em] text-[#171614] sm:text-[32px]">
+              Book vetted local{' '}
+              <span className="relative inline-block font-serif text-[1.18em] font-normal tracking-[-0.01em] text-[#0F241D] italic">
+                pros
+                <svg
+                  className="absolute -bottom-1 left-0 h-2 w-full text-[#C85A32]"
+                  viewBox="0 0 100 8"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M2 5.5C22 2.5 48 2 98 4.5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </span>{' '}
+              with upfront escrow
+            </h1>
 
-        <form onSubmit={handleSearchSubmit} className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <div className="relative flex-1">
-            <input
-              type="search"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search services (e.g. deep cleaning, pipe repair, calculus tutor)..."
-              aria-label="Search services"
-              className="w-full rounded-xl border border-white/20 bg-white px-4 py-3 text-sm text-slate-900 placeholder-slate-400 shadow-sm outline-none focus:ring-2 focus:ring-emerald-400"
-            />
-          </div>
-          <button
-            type="submit"
-            className="inline-flex items-center justify-center rounded-xl bg-emerald-500 px-6 py-3 text-sm font-semibold text-slate-950 shadow-sm transition hover:bg-emerald-400"
-          >
-            Search
-          </button>
-        </form>
-
-        {/* Category Chips */}
-        <div className="mt-5 flex flex-wrap items-center gap-2" role="group" aria-label="Service categories">
-          <button
-            type="button"
-            onClick={() => updateParams({ category: undefined })}
-            className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
-              category === undefined
-                ? 'bg-white text-indigo-700 shadow-xs'
-                : 'bg-white/15 text-white hover:bg-white/25'
-            }`}
-          >
-            All Categories
-          </button>
-          {SERVICE_CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => updateParams({ category: category === cat ? undefined : cat })}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
-                category === cat
-                  ? 'bg-white text-indigo-700 shadow-xs'
-                  : 'bg-white/15 text-white hover:bg-white/25'
-              }`}
+            {/* Unified pill search bar */}
+            <form
+              onSubmit={handleSearchSubmit}
+              role="search"
+              className="mt-4 flex flex-col gap-2 rounded-2xl border border-[#E6E2DA] bg-white p-1.5 shadow-card transition focus-within:border-[#0F241D]/40 focus-within:shadow-lift sm:h-[52px] sm:flex-row sm:items-center sm:gap-0 sm:rounded-full"
             >
-              {CATEGORY_LABELS[cat]}
-            </button>
-          ))}
+              <label className="flex h-10 min-w-0 flex-1 items-center gap-2.5 pr-3 pl-3.5">
+                <IconSearch className="h-4 w-4 shrink-0 text-[#78716C]" />
+                <span className="sr-only">Search services</span>
+                <input
+                  type="search"
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  placeholder="Search service — deep clean, leak repair, calculus…"
+                  aria-label="Search services"
+                  className="w-full min-w-0 bg-transparent text-sm text-[#171614] placeholder:text-[#A8A29E] focus:outline-none"
+                />
+              </label>
+
+              <span className="hidden h-6 w-px bg-[#E6E2DA] sm:block" aria-hidden="true" />
+
+              <div className="flex h-10 items-center gap-1 pr-1 pl-3 sm:w-[230px]">
+                <IconPin className="h-4 w-4 shrink-0 text-[#78716C]" />
+                <label htmlFor="filter-location" className="sr-only">
+                  Location
+                </label>
+                <select
+                  id="filter-location"
+                  value={selectedPresetId}
+                  onChange={(e) => handlePresetChange(e.target.value)}
+                  className="hl-select h-full min-w-0 flex-1 bg-transparent pl-1.5 text-sm font-medium text-[#171614] focus:outline-none"
+                >
+                  {LOCATION_PRESETS.map((preset) => (
+                    <option key={preset.id} value={preset.id}>
+                      {preset.label}
+                    </option>
+                  ))}
+                  <option value="custom">Custom / GPS coordinates</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={handleUseMyLocation}
+                  title="Use my current location"
+                  aria-label="Use my current location"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#57534E] transition hover:bg-[#EFECE5] hover:text-[#0F241D]"
+                >
+                  <IconCrosshair className="h-4 w-4" />
+                </button>
+              </div>
+
+              <button type="submit" className="hl-btn-primary h-10 rounded-full px-5 sm:ml-1">
+                <IconSearch className="h-4 w-4" />
+                Search
+              </button>
+            </form>
+          </div>
+
+          <div className="hidden lg:block">
+            <HeroCraftSceneSvg className="h-auto w-full drop-shadow-[0_10px_24px_rgba(15,36,29,0.08)]" />
+          </div>
         </div>
       </section>
 
-      {/* Filters Toolbar */}
-      <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
-          {/* Price Range */}
-          <form onSubmit={handleSearchSubmit} className="flex items-end gap-2 lg:col-span-1">
-            <div className="flex-1">
-              <label htmlFor="filter-min-price" className="block text-xs font-medium text-slate-600">
-                Min Price ($)
+      {/* ── Sticky single-row filter strip ─────────────────────────────── */}
+      <div className="sticky top-14 z-30 border-y border-[#E6E2DA] bg-white/95 py-2.5 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:px-8">
+          <div
+            className="hl-no-scrollbar -mx-1 flex min-w-0 items-center gap-1.5 overflow-x-auto px-1"
+            role="group"
+            aria-label="Service categories"
+          >
+            <button
+              type="button"
+              onClick={() => updateParams({ category: undefined })}
+              aria-pressed={category === undefined}
+              className={categoryPillClass(category === undefined)}
+            >
+              <svg
+                className="h-3.5 w-3.5"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.6}
+                aria-hidden="true"
+              >
+                <rect x="3" y="3" width="5.5" height="5.5" rx="1.5" />
+                <rect x="11.5" y="3" width="5.5" height="5.5" rx="1.5" />
+                <rect x="3" y="11.5" width="5.5" height="5.5" rx="1.5" />
+                <rect x="11.5" y="11.5" width="5.5" height="5.5" rx="2.75" />
+              </svg>
+              All
+            </button>
+            {SERVICE_CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => updateParams({ category: category === cat ? undefined : cat })}
+                aria-pressed={category === cat}
+                className={categoryPillClass(category === cat)}
+              >
+                <CategoryIcon
+                  category={cat}
+                  className={`h-4 w-4 ${category === cat ? 'text-[#E58A63]' : 'text-[#0F241D]'}`}
+                />
+                {CATEGORY_LABELS[cat]}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <form
+              onSubmit={handleSearchSubmit}
+              className="flex h-8 items-center rounded-lg border border-[#E6E2DA] bg-white text-[12.5px] transition focus-within:border-[#0F241D]"
+            >
+              <label htmlFor="filter-min-price" className="sr-only">
+                Min price ($)
               </label>
+              <span className="pl-2.5 text-[#A8A29E]" aria-hidden="true">
+                $
+              </span>
               <input
                 id="filter-min-price"
                 type="number"
+                inputMode="numeric"
                 min={0}
                 step={1}
                 value={minPriceDollars}
                 onChange={(e) => setMinPriceDollars(e.target.value)}
-                onBlur={() => {
-                  const val = minPriceDollars.trim()
-                    ? Math.max(0, Math.round(Number(minPriceDollars) * 100))
-                    : undefined;
-                  updateParams({
-                    minPrice: val !== undefined && Number.isFinite(val) ? String(val) : undefined,
-                  });
-                }}
-                placeholder="0"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm text-slate-900"
+                onBlur={() => updateParams({ minPrice: dollarsToMinor(minPriceDollars) })}
+                placeholder="Min"
+                className="hl-num w-12 bg-transparent px-1 text-[#171614] placeholder:font-sans placeholder:text-[#A8A29E] focus:outline-none"
               />
-            </div>
-            <div className="flex-1">
-              <label htmlFor="filter-max-price" className="block text-xs font-medium text-slate-600">
-                Max Price ($)
+              <span className="text-[#D6D0C4]" aria-hidden="true">
+                –
+              </span>
+              <label htmlFor="filter-max-price" className="sr-only">
+                Max price ($)
               </label>
+              <span className="pl-1.5 text-[#A8A29E]" aria-hidden="true">
+                $
+              </span>
               <input
                 id="filter-max-price"
                 type="number"
+                inputMode="numeric"
                 min={0}
                 step={1}
                 value={maxPriceDollars}
                 onChange={(e) => setMaxPriceDollars(e.target.value)}
-                onBlur={() => {
-                  const val = maxPriceDollars.trim()
-                    ? Math.max(0, Math.round(Number(maxPriceDollars) * 100))
-                    : undefined;
-                  updateParams({
-                    maxPrice: val !== undefined && Number.isFinite(val) ? String(val) : undefined,
-                  });
-                }}
-                placeholder="Any"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm text-slate-900"
+                onBlur={() => updateParams({ maxPrice: dollarsToMinor(maxPriceDollars) })}
+                placeholder="Max"
+                className="hl-num w-12 bg-transparent px-1 pr-2 text-[#171614] placeholder:font-sans placeholder:text-[#A8A29E] focus:outline-none"
               />
-            </div>
-          </form>
+              <button type="submit" className="sr-only">
+                Apply price
+              </button>
+            </form>
 
-          {/* Min Rating */}
-          <div>
-            <label htmlFor="filter-min-rating" className="block text-xs font-medium text-slate-600">
-              Minimum Rating
+            <label htmlFor="filter-min-rating" className="sr-only">
+              Minimum rating
             </label>
             <select
               id="filter-min-rating"
               value={minRating !== undefined ? String(minRating) : ''}
               onChange={(e) => updateParams({ minRating: e.target.value || undefined })}
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900"
+              className={stripSelect}
             >
               <option value="">Any rating</option>
-              <option value="3">3.0+ stars</option>
-              <option value="4">4.0+ stars</option>
-              <option value="4.5">4.5+ stars</option>
+              <option value="3">★ 3.0+</option>
+              <option value="4">★ 4.0+</option>
+              <option value="4.5">★ 4.5+</option>
             </select>
-          </div>
 
-          {/* Location Preset */}
-          <div>
-            <div className="flex items-center justify-between">
-              <label htmlFor="filter-location" className="block text-xs font-medium text-slate-600">
-                Location
-              </label>
-              <button
-                type="button"
-                onClick={handleUseMyLocation}
-                className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700"
-              >
-                Use GPS
-              </button>
-            </div>
-            <select
-              id="filter-location"
-              value={selectedPresetId}
-              onChange={(e) => handlePresetChange(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900"
-            >
-              {LOCATION_PRESETS.map((preset) => (
-                <option key={preset.id} value={preset.id}>
-                  {preset.label}
-                </option>
-              ))}
-              <option value="custom">Custom Coordinates</option>
-            </select>
-          </div>
+            {hasLocation ? (
+              <>
+                <label htmlFor="filter-radius" className="sr-only">
+                  Radius (km)
+                </label>
+                <select
+                  id="filter-radius"
+                  value={String(radiusKm)}
+                  onChange={(e) => updateParams({ radiusKm: e.target.value })}
+                  className={stripSelect}
+                >
+                  {RADIUS_OPTIONS.map((r) => (
+                    <option key={r} value={String(r)}>
+                      Within {r} km
+                    </option>
+                  ))}
+                </select>
+              </>
+            ) : null}
 
-          {/* Radius */}
-          <div>
-            <label htmlFor="filter-radius" className="block text-xs font-medium text-slate-600">
-              Radius (km)
-            </label>
-            <select
-              id="filter-radius"
-              disabled={lat === undefined || lng === undefined}
-              value={String(radiusKm)}
-              onChange={(e) => updateParams({ radiusKm: e.target.value })}
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 disabled:bg-slate-100 disabled:text-slate-400"
-            >
-              <option value="5">Within 5 km</option>
-              <option value="10">Within 10 km</option>
-              <option value="25">Within 25 km</option>
-              <option value="50">Within 50 km</option>
-              <option value="100">Within 100 km</option>
-            </select>
-          </div>
-
-          {/* Sort */}
-          <div>
-            <label htmlFor="filter-sort" className="block text-xs font-medium text-slate-600">
-              Sort By
+            <label htmlFor="filter-sort" className="sr-only">
+              Sort by
             </label>
             <select
               id="filter-sort"
               value={sort}
               onChange={(e) => updateParams({ sort: e.target.value })}
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900"
+              className={stripSelect}
             >
               {SORT_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -412,15 +466,76 @@ export function DiscoveryPage() {
                 </option>
               ))}
             </select>
+
+            {hasActiveFilters ? (
+              <button
+                type="button"
+                onClick={handleClearFilters}
+                className="inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-[12.5px] font-semibold text-[#AE4B27] transition hover:bg-[#FDF1EC]"
+              >
+                <svg
+                  className="h-3 w-3"
+                  viewBox="0 0 12 12"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.6}
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 3l6 6M9 3 3 9" />
+                </svg>
+                Clear
+              </button>
+            ) : null}
           </div>
         </div>
+      </div>
 
-        {/* Custom Coordinates Row when Location is active */}
-        {lat !== undefined && lng !== undefined ? (
-          <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-3 text-xs text-slate-600">
-            <span className="font-medium text-slate-700">Coordinates:</span>
+      {/* ── Results ────────────────────────────────────────────────────── */}
+      <section className="mx-auto max-w-7xl px-4 pt-4 pb-12 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <p className="text-[13px] text-[#57534E]">
+            {servicesQuery.isLoading ? (
+              'Searching services…'
+            ) : (
+              <>
+                <span className="hl-num font-semibold text-[#171614]">{meta.total}</span>{' '}
+                {meta.total === 1 ? 'service' : 'services'}
+                {category ? (
+                  <>
+                    {' '}
+                    in <span className="font-semibold text-[#171614]">{CATEGORY_LABELS[category]}</span>
+                  </>
+                ) : null}
+                {qParam ? (
+                  <>
+                    {' '}
+                    matching <span className="font-semibold text-[#171614]">“{qParam}”</span>
+                  </>
+                ) : null}
+                {hasLocation ? (
+                  <>
+                    {' '}
+                    within <span className="hl-num font-semibold text-[#171614]">{radiusKm} km</span>{' '}
+                    of {selectedPresetLabel}
+                  </>
+                ) : null}
+              </>
+            )}
+          </p>
+          {sort === 'recommended' ? (
+            <p className="flex items-center gap-1.5 text-[11.5px] text-[#78716C]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#C85A32]" aria-hidden="true" />
+              Recommended order · Pro providers boosted
+            </p>
+          ) : null}
+        </div>
+
+        {selectedPresetId === 'custom' && hasLocation ? (
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-[12px] text-[#57534E]">
+            <span className="font-semibold text-[#171614]">Coordinates</span>
             <label className="flex items-center gap-1.5">
-              <span>Lat</span>
+              <span className="text-[#78716C]">Lat</span>
               <input
                 type="number"
                 step="0.0001"
@@ -428,11 +543,11 @@ export function DiscoveryPage() {
                 max={90}
                 value={lat}
                 onChange={(e) => updateParams({ lat: e.target.value })}
-                className="w-24 rounded-md border border-slate-300 px-2 py-1 text-xs text-slate-900"
+                className="hl-num h-7 w-24 rounded-md border border-[#E6E2DA] bg-white px-2 text-[12px] text-[#171614] focus:border-[#0F241D] focus:outline-none"
               />
             </label>
             <label className="flex items-center gap-1.5">
-              <span>Lng</span>
+              <span className="text-[#78716C]">Lng</span>
               <input
                 type="number"
                 step="0.0001"
@@ -440,165 +555,74 @@ export function DiscoveryPage() {
                 max={180}
                 value={lng}
                 onChange={(e) => updateParams({ lng: e.target.value })}
-                className="w-24 rounded-md border border-slate-300 px-2 py-1 text-xs text-slate-900"
+                className="hl-num h-7 w-24 rounded-md border border-[#E6E2DA] bg-white px-2 text-[12px] text-[#171614] focus:border-[#0F241D] focus:outline-none"
               />
             </label>
-            <span>within {radiusKm} km</span>
           </div>
         ) : null}
 
-        {geoError ? <p className="mt-2 text-xs text-rose-600">{geoError}</p> : null}
-
-        {sort === 'distance' && (lat === undefined || lng === undefined) ? (
-          <p className="mt-2 text-xs text-amber-700">
-            Select a location preset or enable GPS to calculate distances for nearest-first sorting.
+        {geoError ? <p className="mt-2 text-[12px] font-medium text-[#B4372B]">{geoError}</p> : null}
+        {sort === 'distance' && !hasLocation ? (
+          <p className="mt-2 text-[12px] font-medium text-[#8A5A12]">
+            Select a location or use GPS to calculate distances for nearest-first sorting.
           </p>
         ) : null}
+
+        <div className="mt-4">
+          {servicesQuery.isLoading ? (
+            <LoadingSkeleton variant="card" rows={6} />
+          ) : servicesQuery.isError ? (
+            <ErrorState
+              title="Could not load services"
+              message={servicesQuery.error.message}
+              onRetry={() => void servicesQuery.refetch()}
+            />
+          ) : items.length === 0 ? (
+            <EmptyState
+              title="No matching services found"
+              description="Try broadening your keywords, adjusting the price range, or removing the location filter."
+              actionLabel={hasActiveFilters ? 'Clear filters' : undefined}
+              onAction={hasActiveFilters ? handleClearFilters : undefined}
+            />
+          ) : (
+            <>
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {items.map((item) => (
+                  <ServiceCard key={item.id} item={item} />
+                ))}
+              </div>
+
+              {totalPages > 1 ? (
+                <nav
+                  aria-label="Search results pagination"
+                  className="mt-8 flex items-center justify-between gap-3"
+                >
+                  <button
+                    type="button"
+                    disabled={page <= 1}
+                    onClick={() => updateParams({ page: String(page - 1) }, false)}
+                    className="hl-btn-secondary px-3.5 py-1.5"
+                  >
+                    ← Previous
+                  </button>
+                  <span className="text-[13px] text-[#57534E]">
+                    Page <span className="hl-num font-semibold text-[#171614]">{page}</span> of{' '}
+                    <span className="hl-num font-semibold text-[#171614]">{totalPages}</span>
+                  </span>
+                  <button
+                    type="button"
+                    disabled={page >= totalPages}
+                    onClick={() => updateParams({ page: String(page + 1) }, false)}
+                    className="hl-btn-secondary px-3.5 py-1.5"
+                  >
+                    Next →
+                  </button>
+                </nav>
+              ) : null}
+            </>
+          )}
+        </div>
       </section>
-
-      {/* Results Header */}
-      <div className="mt-6 flex items-center justify-between">
-        <p className="text-sm text-slate-600">
-          {servicesQuery.isLoading
-            ? 'Searching services...'
-            : `${meta.total} ${meta.total === 1 ? 'service' : 'services'} found`}
-        </p>
-        {hasActiveFilters ? (
-          <button
-            type="button"
-            onClick={handleClearFilters}
-            className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
-          >
-            Clear all filters
-          </button>
-        ) : null}
-      </div>
-
-      {/* Results Grid / States */}
-      <div className="mt-4">
-        {servicesQuery.isLoading ? (
-          <LoadingSkeleton variant="card" rows={6} />
-        ) : servicesQuery.isError ? (
-          <ErrorState
-            title="Could not load services"
-            message={servicesQuery.error.message}
-            onRetry={() => void servicesQuery.refetch()}
-          />
-        ) : items.length === 0 ? (
-          <EmptyState
-            title="No matching services found"
-            description="Try broadening your search keywords, adjusting the price range, or removing location filters."
-            actionLabel={hasActiveFilters ? 'Clear filters' : undefined}
-            onAction={hasActiveFilters ? handleClearFilters : undefined}
-          />
-        ) : (
-          <>
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {items.map((item) => (
-                <Link
-                  key={item.id}
-                  to={`/services/${item.id}`}
-                  className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md"
-                >
-                  <div className="relative h-44 w-full overflow-hidden bg-slate-100">
-                    {item.photos.length > 0 ? (
-                      <img
-                        src={item.photos[0]}
-                        alt={item.title}
-                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-indigo-50 text-indigo-400">
-                        <span className="text-xs font-semibold tracking-wider uppercase">
-                          {CATEGORY_LABELS[item.category]}
-                        </span>
-                      </div>
-                    )}
-
-                    <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                      <span className="rounded-full bg-white/95 px-2.5 py-0.5 text-xs font-semibold text-slate-800 shadow-xs">
-                        {CATEGORY_LABELS[item.category]}
-                      </span>
-                      {item.planTier === 'pro' ? (
-                        <span className="rounded-full bg-indigo-600 px-2.5 py-0.5 text-xs font-bold text-white shadow-xs">
-                          PRO
-                        </span>
-                      ) : null}
-                    </div>
-
-                    {item.distanceKm !== null ? (
-                      <span className="absolute right-3 bottom-3 rounded-full bg-slate-900/80 px-2.5 py-0.5 text-xs font-medium text-white backdrop-blur-xs">
-                        {item.distanceKm.toFixed(1)} km
-                      </span>
-                    ) : null}
-                  </div>
-
-                  <div className="flex flex-1 flex-col p-5">
-                    <div className="flex items-start justify-between gap-2">
-                      <h2 className="line-clamp-1 text-base font-semibold text-slate-900 group-hover:text-indigo-600">
-                        {item.title}
-                      </h2>
-                      <span className="shrink-0 text-base font-bold text-slate-900">
-                        {formatMinorUsd(item.priceMinor)}
-                      </span>
-                    </div>
-
-                    <p className="mt-1.5 line-clamp-2 flex-1 text-sm text-slate-600">
-                      {item.description ?? 'Professional local service backed by HandyLink escrow.'}
-                    </p>
-
-                    <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-600">
-                      <div className="min-w-0">
-                        <p className="truncate font-medium text-slate-800">{item.providerName}</p>
-                        <p className="truncate text-slate-500">
-                          {item.cityLabel ?? 'Local service area'} · {item.durationMinutes} min
-                        </p>
-                      </div>
-
-                      <div className="flex shrink-0 items-center gap-1 rounded-lg bg-amber-50 px-2 py-1 font-semibold text-amber-800">
-                        <span>★</span>
-                        <span>{item.reviewCount > 0 ? item.avgRating.toFixed(1) : 'New'}</span>
-                        {item.reviewCount > 0 ? (
-                          <span className="font-normal text-amber-700">({item.reviewCount})</span>
-                        ) : null}
-                      </div>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-
-            {/* Pagination */}
-            {totalPages > 1 ? (
-              <nav
-                aria-label="Search results pagination"
-                className="mt-8 flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3"
-              >
-                <button
-                  type="button"
-                  disabled={page <= 1}
-                  onClick={() => updateParams({ page: String(page - 1) }, false)}
-                  className="rounded-lg border border-slate-300 px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Previous
-                </button>
-                <span className="text-sm text-slate-600">
-                  Page <strong className="text-slate-900">{page}</strong> of{' '}
-                  <strong className="text-slate-900">{totalPages}</strong>
-                </span>
-                <button
-                  type="button"
-                  disabled={page >= totalPages}
-                  onClick={() => updateParams({ page: String(page + 1) }, false)}
-                  className="rounded-lg border border-slate-300 px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Next
-                </button>
-              </nav>
-            ) : null}
-          </>
-        )}
-      </div>
     </div>
   );
 }
