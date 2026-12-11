@@ -19,14 +19,18 @@ function readAllFiles(dir: string): string {
 }
 
 describe('T20 — Senior Frontend Design System & Bespoke SVG Craft Overhaul', () => {
-  it('loads custom typography and defines semantic design tokens in index.css', () => {
+  it('loads non-generic typography, defines semantic design tokens, and uses zero em dashes', () => {
     const html = fs.readFileSync(path.join(webDir, 'index.html'), 'utf8');
-    expect(html).toMatch(/Plus[+ ]Jakarta[+ ]Sans/);
-    expect(html).toMatch(/JetBrains[+ ]Mono/);
-    expect(html).toMatch(/Instrument[+ ]Serif/);
+    expect(html).toMatch(/Bricolage[+ ]Grotesque/);
+    expect(html).toMatch(/DM[+ ]Sans/);
+    expect(html).toMatch(/IBM[+ ]Plex[+ ]Mono/);
+    expect(html).not.toContain('—');
 
     const css = fs.readFileSync(path.join(webSrc, 'index.css'), 'utf8');
     expect(css).toContain('@theme');
+
+    const allWebCode = readAllFiles(webSrc);
+    expect(allWebCode, 'Found em dash in apps/web/src').not.toContain('—');
   });
 
   it('ships bespoke BrandSvg artwork components and uses them across Navbar, Discovery, and States', () => {

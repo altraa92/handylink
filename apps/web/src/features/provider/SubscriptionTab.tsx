@@ -201,7 +201,7 @@ function SubscriptionContent({
                   <strong className="text-ink">{formatUtcTimestamp(subscription.gracePeriodEndsAt)}</strong>{' '}
                   (
                   <span className="hl-num text-[12px] text-amber-warm">
-                    gracePeriodEndsAt: {subscription.gracePeriodEndsAt ?? '—'}
+                    gracePeriodEndsAt: {subscription.gracePeriodEndsAt ?? '-'}
                   </span>
                   ) to keep Pro benefits. If the grace period expires, your plan drops to Free, the
                   fee increases from 5% to 10%, and listings beyond the Free cap of 3 are paused.

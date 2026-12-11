@@ -109,7 +109,7 @@ export function Field({
   );
 }
 
-/** Shared control classes — the warm tokens live once in `index.css`. */
+/** Shared control classes: the warm tokens live once in `index.css`. */
 export const inputClass = 'hl-input';
 export const selectClass = 'hl-input hl-select';
 export const primaryButtonClass = 'hl-btn-primary';
@@ -117,7 +117,7 @@ export const secondaryButtonClass = 'hl-btn-secondary';
 export const dangerButtonClass =
   'inline-flex items-center justify-center gap-2 rounded-xl border border-danger-line bg-danger-soft px-4 py-2.5 text-[13px] font-semibold text-danger transition hover:border-danger disabled:cursor-not-allowed disabled:opacity-55';
 
-/** Warm semantic feedback — forest trust for success, crimson for errors. */
+/** Warm semantic feedback: forest trust for success, crimson for errors. */
 export function FeedbackNotice({ feedback }: { feedback: Feedback | null }) {
   if (!feedback) return null;
   const isError = feedback.kind === 'error';

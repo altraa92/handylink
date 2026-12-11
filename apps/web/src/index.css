@@ -1,17 +1,17 @@
 @import 'tailwindcss';
 
 /* ==========================================================================
-   HandyLink Design System — Clean Modern Marketplace (Airbnb × Stripe)
+   HandyLink Design System: Clean Modern Marketplace (Airbnb x Stripe)
    Crisp pure white canvas, neutral cool grays, deep charcoal primary actions,
    and refined teal-emerald trust accents.
    ========================================================================== */
 
 @theme {
   /* Typography */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-  --font-serif: 'Instrument Serif', Georgia, serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif;
+  --font-serif: 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Canvas & surfaces */
   --color-canvas: #ffffff;
@@ -21,20 +21,20 @@
   --color-linen: #f4f4f5;
   --color-linen-deep: #e4e4e7;
 
-  /* Brand — Crisp Deep Charcoal */
+  /* Brand: Crisp Deep Charcoal */
   --color-pine: #111827;
   --color-pine-hover: #1f2937;
   --color-pine-soft: #f3f4f6;
   --color-pine-mist: #d1d5db;
 
-  /* Accent — Refined Modern Teal */
+  /* Accent: Refined Modern Teal */
   --color-copper: #0f766e;
   --color-copper-hover: #115e59;
   --color-copper-soft: #f0fdfa;
   --color-copper-line: #99f6e4;
   --color-gold: #f59e0b;
 
-  /* Trust / Escrow semantic — Crisp Emerald */
+  /* Trust / Escrow semantic: Crisp Emerald */
   --color-trust: #059669;
   --color-trust-soft: #ecfdf5;
   --color-trust-line: #a7f3d0;

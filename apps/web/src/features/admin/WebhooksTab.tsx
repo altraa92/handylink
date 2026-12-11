@@ -215,7 +215,7 @@ export function WebhooksTab() {
                             {event.lastError}
                           </p>
                         ) : (
-                          <span className="text-[10.5px] text-ink-faint">—</span>
+                          <span className="text-[10.5px] text-ink-faint">-</span>
                         )}
                       </td>
                       <td className={tdClass}>

@@ -53,7 +53,7 @@ function DarkDeltaBadge({ deltaMinor }: { deltaMinor: number }) {
       )}
       <span className="hl-num">Delta = {formatMoney(deltaMinor)}</span>
       <span className={balanced ? 'text-trust-line/85' : 'text-danger-line/85'}>
-        {balanced ? '(Balanced)' : '— Imbalance'}
+        {balanced ? '(Balanced)' : ' (Imbalance)'}
       </span>
     </span>
   );
@@ -161,7 +161,7 @@ export function LedgerTab() {
             className="flex flex-col gap-1 border-t border-danger-line/30 bg-danger/20 px-5 py-2.5"
           >
             <span className="text-[11px] font-bold text-danger-line">
-              Ledger Imbalance — Delta = {formatMoney(balance.deltaMinor)}
+              Ledger Imbalance: Delta = {formatMoney(balance.deltaMinor)}
             </span>
             <span className="text-[10.5px] text-danger-line/85">
               The booking equation does not balance. Freeze payouts and investigate the latest ledger
@@ -211,7 +211,7 @@ export function LedgerTab() {
             >
               {subscriptionBalanced ? <IconCheck className="h-3.5 w-3.5" /> : null}
               {formatMoney(balance.subscriptionDeltaMinor)}
-              {subscriptionBalanced ? ' (Balanced)' : ' — Imbalance'}
+              {subscriptionBalanced ? ' (Balanced)' : ' (Imbalance)'}
             </p>
           </div>
         </div>
@@ -349,7 +349,7 @@ export function LedgerTab() {
                                             {formatMoney(leg.amountMinor)}
                                           </span>
                                         ) : (
-                                          <span className="text-ink-faint">—</span>
+                                          <span className="text-ink-faint">-</span>
                                         )}
                                       </td>
                                       <td className={`${tdClass} hl-num text-right text-[11px]`}>
@@ -358,7 +358,7 @@ export function LedgerTab() {
                                             {formatMoney(leg.amountMinor)}
                                           </span>
                                         ) : (
-                                          <span className="text-ink-faint">—</span>
+                                          <span className="text-ink-faint">-</span>
                                         )}
                                       </td>
                                     </tr>

@@ -25,7 +25,7 @@ import {
   type Feedback,
 } from './ui';
 
-/** Monday-first editorial week — dayOfWeek still maps to the API's numeric contract. */
+/** Monday-first editorial week: dayOfWeek still maps to the API's numeric contract. */
 const DAYS = [
   { dayOfWeek: 1, label: 'Monday', short: 'Mon' },
   { dayOfWeek: 2, label: 'Tuesday', short: 'Tue' },

@@ -286,7 +286,7 @@ export function PayoutsTab() {
                       {payout.paymentProvider}
                     </td>
                     <td className={`${tdClass} hl-num text-[10.5px] text-ink-muted`}>
-                      {payout.externalTransferId ?? '—'}
+                      {payout.externalTransferId ?? '-'}
                     </td>
                     <td className={tdClass}>
                       <span className="hl-num text-[10.5px] text-ink-secondary">
@@ -306,7 +306,7 @@ export function PayoutsTab() {
 
       {disburseTarget ? (
         <ModalShell
-          title={`Disburse payout — ${disburseTarget.fullName}`}
+          title={`Disburse payout: ${disburseTarget.fullName}`}
           description="Uses the active payment adapter. The provider payable balance is locked with FOR UPDATE to prevent double-spending."
           onClose={closeDisburse}
           footer={

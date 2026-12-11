@@ -213,7 +213,7 @@ export function DiscoveryPage() {
 
   return (
     <div className="bg-white">
-      {/* Compact single-row search bar header — zero wasted viewport */}
+      {/* Compact single-row search bar header: zero wasted viewport */}
       <section className="mx-auto max-w-[1440px] px-4 pt-5 pb-4 sm:px-6 lg:px-10">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
@@ -482,7 +482,7 @@ export function DiscoveryPage() {
         ) : null}
       </div>
 
-      {/* Main 4-Column Photographic Listings Grid — immediately above the fold */}
+      {/* Main 4-Column Photographic Listings Grid: immediately above the fold */}
       <section className="mx-auto max-w-[1440px] px-4 pt-6 pb-12 sm:px-6 lg:px-10">
         {geoError ? (
           <p className="mb-4 text-xs font-medium text-red-600" role="alert">

@@ -220,7 +220,7 @@ export function DisputesTab() {
                     <div className="mt-3 rounded-lg border border-trust-line bg-trust-soft p-3">
                       <p className="text-[11px] font-semibold text-trust">
                         Resolution:{' '}
-                        {dispute.resolution ? RESOLUTION_LABELS[dispute.resolution] : '—'}
+                        {dispute.resolution ? RESOLUTION_LABELS[dispute.resolution] : '-'}
                       </p>
                       <p className="hl-num mt-1 text-[10.5px] text-trust/85">
                         Refund {formatMoney(dispute.refundAmountMinor)} · Release{' '}
@@ -291,8 +291,8 @@ export function DisputesTab() {
               <p className="text-[12px] leading-5 font-semibold text-ink">{resolveTarget.reason}</p>
               <p className="mt-1 text-[11px] leading-4 text-ink-secondary">
                 {resolveTarget.openedAfterRelease
-                  ? 'Opened after escrow release — platform fee revenue stays irrevocable.'
-                  : 'Opened before escrow release — funds are still held in escrow.'}
+                  ? 'Opened after escrow release: platform fee revenue stays irrevocable.'
+                  : 'Opened before escrow release: funds are still held in escrow.'}
               </p>
               <p className="hl-num mt-1.5 text-[10.5px] text-ink-faint">
                 Booking {resolveTarget.bookingId.slice(0, 8)}… ·{' '}
@@ -394,7 +394,7 @@ export function DisputesTab() {
               <p className="hl-eyebrow text-danger">Dispute loss posting</p>
               <p className="mt-0.5 text-[11px] leading-4 text-ink-secondary">
                 This entry increases platform dispute loss and clears the provider payable deficit.
-                It cannot be reversed — only compensated.
+                It cannot be reversed: only compensated.
               </p>
             </div>
 

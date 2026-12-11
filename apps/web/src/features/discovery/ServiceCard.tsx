@@ -13,7 +13,7 @@ export function ServiceCard({ item }: { item: ServiceSearchItemDto }) {
 
   return (
     <Link to={`/services/${item.id}`} className="group flex flex-col focus:outline-none">
-      {/* Crisp 4:3 photography container — clean, borderless Airbnb aesthetic */}
+      {/* Crisp 4:3 photography container: clean, borderless Airbnb aesthetic */}
       <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-neutral-100">
         {!imgFailed ? (
           <img

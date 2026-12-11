@@ -363,7 +363,7 @@ export function UsersTab() {
 
       {eraseTarget ? (
         <ModalShell
-          title={`Erase PII — ${eraseTarget.fullName}`}
+          title={`Erase PII: ${eraseTarget.fullName}`}
           description="This action is irreversible and writes an immutable audit entry."
           onClose={closeErase}
           tone="danger"

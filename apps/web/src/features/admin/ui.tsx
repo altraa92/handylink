@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { IconCheck } from '../../components/BrandSvg';
 
 /* ==========================================================================
-   Admin Operations Console — shared primitives
+   Admin Operations Console: shared primitives
    Warm architectural tokens only: canvas / linen / pine / copper / trust.
    Every primitive is tuned for high-density fintech operations work.
    ========================================================================== */
@@ -47,12 +47,12 @@ export const tdClass = 'border-b border-line/60 px-3 py-2.5 align-top';
 export const tableRowClass = 'transition-colors hover:bg-linen/40';
 
 export function formatMoney(value: number | null | undefined): string {
-  if (value === null || value === undefined || !Number.isFinite(value)) return '—';
+  if (value === null || value === undefined || !Number.isFinite(value)) return '-';
   return formatMinorUsd(Math.trunc(value));
 }
 
 export function formatDateTime(value: string | null | undefined): string {
-  if (!value) return '—';
+  if (!value) return '-';
   const parsed = DateTime.fromISO(value, { zone: 'utc' });
   if (!parsed.isValid) return value;
   return parsed.toLocal().toFormat('LLL d, yyyy · HH:mm');
@@ -165,7 +165,7 @@ export function DeltaBadge({ deltaMinor, suffix = 'Balanced', className = '' }: 
       )}
       <span className="hl-num">Delta = {formatMoney(deltaMinor)}</span>
       <span className={balanced ? 'text-trust/80' : 'text-danger/80'}>
-        {balanced ? suffix : '— Imbalance'}
+        {balanced ? suffix : ' (Imbalance)'}
       </span>
     </span>
   );

@@ -68,7 +68,7 @@ export function ProviderDashboardPage() {
               Provider Studio
             </h1>
             <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-ink-secondary">
-              Verification, listings, availability, bookings and payouts — all in one place.
+              Verification, listings, availability, bookings and payouts: all in one place.
             </p>
           </div>
           <span className="inline-flex items-center gap-2 rounded-full border border-trust-line bg-trust-soft px-3 py-1.5 text-[11px] font-semibold text-trust">
@@ -84,7 +84,7 @@ export function ProviderDashboardPage() {
             <StatusBadge status={profile.kycStatus} />
           ) : (
             <span className="hl-num text-sm text-ink-muted" title={describeError(dashboard.error)}>
-              —
+              -
             </span>
           )}
         </KpiCell>
@@ -113,7 +113,7 @@ export function ProviderDashboardPage() {
             className={`hl-num text-lg font-semibold ${isNegativeBalance ? 'text-danger' : 'text-ink'}`}
             title={describeError(payouts.error)}
           >
-            {payouts.data ? formatMinorUsd(payableBalanceMinor) : '—'}
+            {payouts.data ? formatMinorUsd(payableBalanceMinor) : '-'}
           </span>
         </KpiCell>
       </div>

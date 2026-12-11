@@ -50,7 +50,7 @@ export function BookingsTab() {
     setNotice(null);
     approveMutation.mutate(booking.id, {
       onSuccess: () => {
-        setNotice(`Manual payment approved — booking ${booking.bookingCode} is now confirmed.`);
+        setNotice(`Manual payment approved: booking ${booking.bookingCode} is now confirmed.`);
       },
     });
   };
@@ -89,7 +89,7 @@ export function BookingsTab() {
       {
         onSuccess: () => {
           setNotice(
-            `Manual payment rejected — booking ${rejectTarget.bookingCode} expired and the slot was released.`,
+            `Manual payment rejected: booking ${rejectTarget.bookingCode} expired and the slot was released.`,
           );
           closeReject();
         },
@@ -213,7 +213,7 @@ export function BookingsTab() {
                       </td>
                       <td className={tdClass}>
                         <p className="text-[11px] text-ink-secondary">
-                          {booking.paymentProvider ?? '—'}
+                          {booking.paymentProvider ?? '-'}
                         </p>
                         {booking.manualBankRef ? (
                           <p className="hl-num mt-0.5 text-[10.5px] text-ink-muted">
@@ -269,7 +269,7 @@ export function BookingsTab() {
 
       {approveTarget ? (
         <ModalShell
-          title={`Approve manual payment — ${approveTarget.bookingCode}`}
+          title={`Approve manual payment: ${approveTarget.bookingCode}`}
           description="Confirming captures the manual transfer, confirms the booking and posts the escrow ledger legs atomically."
           onClose={closeApprove}
           footer={
@@ -309,7 +309,7 @@ export function BookingsTab() {
               <div>
                 <dt className="hl-eyebrow text-ink-muted">Bank reference</dt>
                 <dd className="hl-num mt-0.5 text-sm font-semibold text-ink">
-                  {approveTarget.manualBankRef ?? '—'}
+                  {approveTarget.manualBankRef ?? '-'}
                 </dd>
               </div>
               <div>
@@ -331,7 +331,7 @@ export function BookingsTab() {
 
       {rejectTarget ? (
         <ModalShell
-          title={`Reject manual payment — ${rejectTarget.bookingCode}`}
+          title={`Reject manual payment: ${rejectTarget.bookingCode}`}
           description="The booking transitions to expired and the provider slot is released. The customer is notified with this reason."
           onClose={closeReject}
           tone="danger"
@@ -365,7 +365,7 @@ export function BookingsTab() {
               <div>
                 <dt className="hl-eyebrow text-ink-muted">Bank reference</dt>
                 <dd className="hl-num mt-0.5 text-sm font-semibold text-ink">
-                  {rejectTarget.manualBankRef ?? '—'}
+                  {rejectTarget.manualBankRef ?? '-'}
                 </dd>
               </div>
               <div className="col-span-2">

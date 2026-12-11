@@ -2,7 +2,7 @@ import { useId, type ReactNode } from 'react';
 
 /* ==========================================================================
    HandyLink Bespoke SVG Library
-   Hand-authored brand artwork — architectural 1.5px linework, pine / copper /
+   Hand-authored brand artwork: architectural 1.5px linework, pine / copper /
    emerald palette, warm tailored backdrops. Zero external icon dependencies.
    ========================================================================== */
 
@@ -15,8 +15,8 @@ const COPPER_DEEP = '#115E59';
 const GOLD = '#F59E0B';
 const TRUST = '#059669';
 const ALABASTER = '#FFFFFF';
-const MONO = "'JetBrains Mono', ui-monospace, monospace";
-const SERIF = "'Instrument Serif', Georgia, serif";
+const MONO = "'IBM Plex Mono', ui-monospace, monospace";
+const SERIF = "'Bricolage Grotesque', system-ui, sans-serif";
 
 /** Stable, CSS-safe unique id for gradient/pattern references. */
 function useSvgId(prefix: string): string {
@@ -64,7 +64,7 @@ const VAULT_TICKS = radialTicks(210, 84, 24, 27, 24);
 const GAUGE_TICKS = radialTicks(338, 108, 14, 18, 9, 140, 400);
 
 /* --------------------------------------------------------------------------
-   HandyLinkLogo — roof crest + interlocking hex-nut link emblem
+   HandyLinkLogo: minimalist interlocking roof crest + link mark
    -------------------------------------------------------------------------- */
 
 export interface HandyLinkLogoProps {
@@ -81,65 +81,42 @@ export function HandyLinkLogo({
   className = '',
 }: HandyLinkLogoProps) {
   const gid = useSvgId('hl-logo');
-  const isDark = variant === 'dark';
-  const tileFrom = isDark ? PINE_HOVER : '#FFFFFF';
-  const tileTo = isDark ? PINE : '#EFECE5';
-  const line = isDark ? ALABASTER : PINE;
+  const isLight = variant === 'light';
+  const primaryStroke = isLight ? '#FFFFFF' : '#111827';
 
   const emblem = (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 40 40"
+      viewBox="0 0 36 36"
       fill="none"
       role="img"
       aria-label="HandyLink"
       className={withWordmark ? 'shrink-0' : `shrink-0 ${className}`}
     >
       <defs>
-        <linearGradient id={`${gid}-tile`} x1="4" y1="2" x2="36" y2="38" gradientUnits="userSpaceOnUse">
-          <stop stopColor={tileFrom} />
-          <stop offset="1" stopColor={tileTo} />
-        </linearGradient>
-        <linearGradient id={`${gid}-roof`} x1="9" y1="10" x2="31" y2="20" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#14B8A6" />
-          <stop offset="1" stopColor={COPPER} />
+        <linearGradient id={`${gid}-link`} x1="12" y1="18" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#2DD4BF" />
+          <stop offset="0.55" stopColor="#0D9488" />
+          <stop offset="1" stopColor="#0F766E" />
         </linearGradient>
       </defs>
-      <rect x="1" y="1" width="38" height="38" rx="10.5" fill={`url(#${gid}-tile)`} />
-      <rect
-        x="1.5"
-        y="1.5"
-        width="37"
-        height="37"
-        rx="10"
-        stroke={isDark ? '#FFFFFF' : PINE}
-        strokeOpacity={isDark ? 0.08 : 0.1}
-      />
-      {/* chimney */}
-      <path d="M26.2 13.4V10.6h2.4v4.9" stroke={`url(#${gid}-roof)`} strokeWidth="1.6" strokeLinejoin="round" />
-      {/* roof crest */}
+      {/* Clean architectural roof crest + left home pillar */}
       <path
-        d="M8.6 19.6 20 10l11.4 9.6"
-        stroke={`url(#${gid}-roof)`}
-        strokeWidth="2.6"
+        d="M7.5 28.4V16.2L18 7.4l8.6 7.4"
+        stroke={primaryStroke}
+        strokeWidth="4.2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      {/* walls */}
-      <path d="M12.4 18.2v11.3h15.2V18.2" stroke={line} strokeWidth="1.8" strokeLinejoin="round" />
-      {/* link bars into hex nut */}
-      <path d="M12.4 23.6h3.3M24.3 23.6h3.3" stroke={line} strokeWidth="1.8" strokeLinecap="round" />
-      {/* hex nut */}
+      {/* Interlocking teal geometric link anchor */}
       <path
-        d="m15.9 23.6 2.05-3.55h4.1l2.05 3.55-2.05 3.55h-4.1z"
-        stroke={line}
-        strokeWidth="1.6"
+        d="M23.2 20H17.5a4.2 4.2 0 0 0 0 8.4h11V20h-5.3Z"
+        stroke={`url(#${gid}-link)`}
+        strokeWidth="4.2"
+        strokeLinecap="round"
         strokeLinejoin="round"
-        fill={isDark ? '#FFFFFF' : PINE}
-        fillOpacity={0.06}
       />
-      <circle cx="20" cy="23.6" r="1.45" fill={COPPER} />
     </svg>
   );
 
@@ -149,18 +126,18 @@ export function HandyLinkLogo({
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       {emblem}
       <span
-        className={`text-[17px] leading-none font-extrabold tracking-[-0.03em] ${
-          isDark ? 'text-[#171614]' : 'text-[#F7F5F0]'
+        className={`font-display text-[18px] leading-none font-bold tracking-[-0.03em] ${
+          isLight ? 'text-white' : 'text-neutral-900'
         }`}
       >
-        Handy<span className={isDark ? 'text-[#C85A32]' : 'text-[#E58A63]'}>Link</span>
+        Handy<span className={isLight ? 'text-teal-300' : 'text-teal-700'}>Link</span>
       </span>
     </span>
   );
 }
 
 /* --------------------------------------------------------------------------
-   CategoryIcon — 20×20 tactile duotone trade icons (inherit currentColor)
+   CategoryIcon: 20×20 tactile duotone trade icons (inherit currentColor)
    -------------------------------------------------------------------------- */
 
 export interface CategoryIconProps {
@@ -241,7 +218,7 @@ export function CategoryIcon({ category, className = 'h-5 w-5' }: CategoryIconPr
 }
 
 /* --------------------------------------------------------------------------
-   CategoryIllustration — editorial architectural card covers (400×220)
+   CategoryIllustration: editorial architectural card covers (400×220)
    -------------------------------------------------------------------------- */
 
 export interface CategoryIllustrationProps {
@@ -369,7 +346,7 @@ function CleaningScene({ id }: { id: string }) {
       <path d="M60 52l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill={GOLD} />
       <path d="M252 104l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z" fill={COPPER} fillOpacity="0.8" />
 
-      <FigureLabel x={18} y={16} text="FIG. 01 — DEEP CLEAN" color={sage} />
+      <FigureLabel x={18} y={16} text="FIG. 01: DEEP CLEAN" color={sage} />
     </>
   );
 }
@@ -448,7 +425,7 @@ function PlumbingScene({ id }: { id: string }) {
         <circle cx="8" cy="0" r="2.6" fill={bgEnd} />
       </g>
 
-      <FigureLabel x={18} y={16} text="FIG. 02 — PIPEWORK" color={slate} />
+      <FigureLabel x={18} y={16} text="FIG. 02: PIPEWORK" color={slate} />
     </>
   );
 }
@@ -533,7 +510,7 @@ function ElectricalScene({ id }: { id: string }) {
       {/* bolt accent */}
       <path d="M116 22l-11 19h8l-4 15 13-21h-8l4-13z" fill={COPPER} />
 
-      <FigureLabel x={18} y={196} text="FIG. 03 — CIRCUIT" color={amber} />
+      <FigureLabel x={18} y={196} text="FIG. 03: CIRCUIT" color={amber} />
     </>
   );
 }
@@ -610,7 +587,7 @@ function TutoringScene({ id }: { id: string }) {
         strokeOpacity="0.6"
       />
 
-      <FigureLabel x={18} y={16} text="FIG. 04 — GEOMETRY" color={ink} />
+      <FigureLabel x={18} y={16} text="FIG. 04: GEOMETRY" color={ink} />
     </>
   );
 }
@@ -646,7 +623,7 @@ export function CategoryIllustration({ category, className = '' }: CategoryIllus
 }
 
 /* --------------------------------------------------------------------------
-   HeroCraftSceneSvg — Verified Pro → Escrow Vault → Released trust loop
+   HeroCraftSceneSvg: Verified Pro → Escrow Vault → Released trust loop
    -------------------------------------------------------------------------- */
 
 export function HeroCraftSceneSvg({ className = '' }: { className?: string }) {
@@ -705,7 +682,7 @@ export function HeroCraftSceneSvg({ className = '' }: { className?: string }) {
         </g>
       ))}
 
-      {/* node 1 — verified pro seal */}
+      {/* node 1: verified pro seal */}
       <circle cx="76" cy="84" r="36" fill="#FDF1EC" stroke="#F2CDBD" strokeWidth="1.5" />
       <path d={SEAL_HERO} fill={`url(#${id}-seal)`} />
       <circle cx="76" cy="84" r="13.5" stroke="#FFFFFF" strokeOpacity="0.6" />
@@ -715,7 +692,7 @@ export function HeroCraftSceneSvg({ className = '' }: { className?: string }) {
       <path d="M120 84h40" stroke={COPPER} strokeWidth="1.5" strokeDasharray="0.5 5" strokeLinecap="round" />
       <path d="m157 79.5 5 4.5-5 4.5" stroke={COPPER} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
 
-      {/* node 2 — escrow vault */}
+      {/* node 2: escrow vault */}
       <rect x="164" y="58" width="6" height="14" rx="2" fill={PINE_HOVER} />
       <rect x="164" y="96" width="6" height="14" rx="2" fill={PINE_HOVER} />
       <rect x="168" y="42" width="84" height="84" rx="20" fill={`url(#${id}-vault)`} />
@@ -734,7 +711,7 @@ export function HeroCraftSceneSvg({ className = '' }: { className?: string }) {
       <path d="M260 84h40" stroke={TRUST} strokeWidth="1.5" strokeDasharray="0.5 5" strokeLinecap="round" />
       <path d="m297 79.5 5 4.5-5 4.5" stroke={TRUST} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
 
-      {/* node 3 — job confirmed & released */}
+      {/* node 3: job confirmed & released */}
       <circle cx="344" cy="84" r="36" fill="#EAF8F2" stroke="#BCE6D5" strokeWidth="1.5" />
       <path d="m325 86.5 19-16 19 16" stroke={TRUST} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M330 83v17h28V83" stroke={TRUST} strokeWidth="1.8" strokeLinejoin="round" />
@@ -772,7 +749,7 @@ export function HeroCraftSceneSvg({ className = '' }: { className?: string }) {
 }
 
 /* --------------------------------------------------------------------------
-   EscrowShieldSvg — layered shield, geometric vault keyhole, emerald check
+   EscrowShieldSvg: layered shield, geometric vault keyhole, emerald check
    -------------------------------------------------------------------------- */
 
 export function EscrowShieldSvg({ className = 'h-12 w-12' }: { className?: string }) {
@@ -814,7 +791,7 @@ export function EscrowShieldSvg({ className = 'h-12 w-12' }: { className?: strin
 }
 
 /* --------------------------------------------------------------------------
-   VerifiedProSealSvg — scalloped copper→gold craft seal with check
+   VerifiedProSealSvg: scalloped copper→gold craft seal with check
    -------------------------------------------------------------------------- */
 
 export function VerifiedProSealSvg({ className = 'h-4 w-4' }: { className?: string }) {
@@ -836,7 +813,7 @@ export function VerifiedProSealSvg({ className = 'h-4 w-4' }: { className?: stri
 }
 
 /* --------------------------------------------------------------------------
-   EmptyIllustrationSvg — magnifier over a clean architectural house plan
+   EmptyIllustrationSvg: magnifier over a clean architectural house plan
    -------------------------------------------------------------------------- */
 
 export function EmptyIllustrationSvg({ className = 'h-28 w-40' }: { className?: string }) {
@@ -886,7 +863,7 @@ export function EmptyIllustrationSvg({ className = 'h-28 w-40' }: { className?: 
 }
 
 /* --------------------------------------------------------------------------
-   UI glyphs — crisp 1.5px interface icons shared across surfaces
+   UI glyphs: crisp 1.5px interface icons shared across surfaces
    -------------------------------------------------------------------------- */
 
 interface GlyphProps {

@@ -65,9 +65,9 @@ export function describeError(error: unknown): string {
 
 /** Display helper for ISO timestamps from the API. */
 export function formatUtcTimestamp(iso: string | null | undefined): string {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return '-';
   return new Intl.DateTimeFormat('en-US', {
     dateStyle: 'medium',
     timeStyle: 'short',

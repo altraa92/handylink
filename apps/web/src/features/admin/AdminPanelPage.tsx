@@ -30,7 +30,7 @@ interface AdminTabDefinition {
 }
 
 /* --------------------------------------------------------------------------
-   Crisp 1.5px console glyphs — inline, dependency-free, currentColor.
+   Crisp 1.5px console glyphs: inline, dependency-free, currentColor.
    -------------------------------------------------------------------------- */
 
 const glyph = (className: string) => ({
@@ -269,7 +269,7 @@ export function AdminPanelPage() {
               </h1>
               <p className="mt-1 max-w-2xl text-[12.5px] leading-5 text-ink-secondary">
                 KYC, manual transfers, disputes, payouts, ledger integrity, webhooks and PII
-                compliance — every privileged action is audited.
+                compliance: every privileged action is audited.
               </p>
             </div>
           </div>
@@ -369,7 +369,7 @@ export function AdminPanelPage() {
                       ledgerBalanced ? 'text-trust' : 'text-danger'
                     }`}
                   >
-                    {kpis ? formatMoney(ledgerDelta) : '—'}
+                    {kpis ? formatMoney(ledgerDelta) : '-'}
                   </span>
                 </div>
                 <p className="mt-0.5 text-[10.5px] leading-4 text-ink-muted">

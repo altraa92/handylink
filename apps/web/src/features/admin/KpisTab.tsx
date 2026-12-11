@@ -5,7 +5,7 @@ import { DeltaBadge, SectionCard, formatMoney } from './ui';
 import type { ReactNode } from 'react';
 
 /* --------------------------------------------------------------------------
-   Console KPI glyphs — 1.5px linework, currentColor.
+   Console KPI glyphs: 1.5px linework, currentColor.
    -------------------------------------------------------------------------- */
 
 const glyph = (className: string) => ({
@@ -172,7 +172,7 @@ function DarkDeltaBadge({ deltaMinor }: { deltaMinor: number }) {
       )}
       <span className="hl-num">Delta = {formatMoney(deltaMinor)}</span>
       <span className={balanced ? 'text-trust-line/85' : 'text-danger-line/85'}>
-        {balanced ? '(Balanced)' : '— Imbalance'}
+        {balanced ? '(Balanced)' : ' (Imbalance)'}
       </span>
     </span>
   );
@@ -269,7 +269,7 @@ export function KpisTab() {
                 </h2>
                 <p className="mt-1 max-w-xl text-[11.5px] leading-5 text-pine-mist">
                   Booking cash inflow equals escrow held, provider payables, payouts, platform fees,
-                  refunds and dispute loss — verified across every immutable entry.
+                  refunds and dispute loss: verified across every immutable entry.
                 </p>
               </div>
             </div>
@@ -401,7 +401,7 @@ export function KpisTab() {
             >
               {deltaIsZero ? <IconCheck className="h-3.5 w-3.5" /> : null}
               {formatMoney(ledger.deltaMinor)}
-              {deltaIsZero ? ' (Balanced)' : ' — Imbalance'}
+              {deltaIsZero ? ' (Balanced)' : ' (Imbalance)'}
             </dd>
           </div>
         </dl>

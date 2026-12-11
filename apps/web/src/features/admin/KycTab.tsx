@@ -239,7 +239,7 @@ export function KycTab() {
 
       {viewerProvider ? (
         <ModalShell
-          title={`ID document — ${viewerProvider.fullName}`}
+          title={`ID document: ${viewerProvider.fullName}`}
           description="Private KYC bucket · presigned access is recorded in the audit trail."
           onClose={closeDocument}
           wide
@@ -260,7 +260,7 @@ export function KycTab() {
                   Link expires in {docUrlMutation.data?.expiresInSeconds ?? 60} seconds
                 </p>
                 <p className="mt-0.5 text-[10.5px] leading-4 text-ink-secondary">
-                  This view is logged in the immutable Audit Trail — access is attributed to your
+                  This view is logged in the immutable Audit Trail: access is attributed to your
                   admin identity.
                 </p>
               </div>
@@ -328,7 +328,7 @@ export function KycTab() {
 
       {rejectTarget ? (
         <ModalShell
-          title={`Reject KYC — ${rejectTarget.fullName}`}
+          title={`Reject KYC: ${rejectTarget.fullName}`}
           description="A rejection reason is required and is shared with the provider."
           onClose={closeReject}
           tone="danger"
