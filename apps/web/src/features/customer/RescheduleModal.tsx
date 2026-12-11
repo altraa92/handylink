@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { useState, type FormEvent } from 'react';
 import { ApiClientError } from '../../api/client';
+import { IconCheck } from '../../components/BrandSvg';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/States';
 import {
   formatBookingDateTime,
@@ -79,8 +80,9 @@ export function RescheduleModal({ booking, onClose, onRescheduled }: RescheduleM
 
   return (
     <ModalShell
+      eyebrow="Schedule adjustment"
       title="Reschedule Booking"
-      subtitle={`Booking ${booking.bookingCode} · Current time: ${formatBookingDateTime(
+      subtitle={`Booking ${booking.bookingCode} · Current: ${formatBookingDateTime(
         booking.startsAt,
         booking.customerTimezone,
       )}`}
@@ -92,17 +94,14 @@ export function RescheduleModal({ booking, onClose, onRescheduled }: RescheduleM
         <div className="space-y-4">
           <div
             role="alert"
-            className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950"
+            className="rounded-xl border border-amber-line bg-amber-soft p-4 text-sm leading-6 text-ink"
           >
-            Rescheduling is no longer available within {cutoffHours} hours of the scheduled start
+            Rescheduling is no longer available within{' '}
+            <span className="hl-num font-bold">{cutoffHours}</span> hours of the scheduled start
             time under this booking&apos;s cancellation policy.
           </div>
           <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-            >
+            <button type="button" onClick={onClose} className="hl-btn-secondary">
               Close
             </button>
           </div>
@@ -110,7 +109,7 @@ export function RescheduleModal({ booking, onClose, onRescheduled }: RescheduleM
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="reschedule-date" className="block text-sm font-medium text-slate-700">
+            <label htmlFor="reschedule-date" className="mb-1.5 block text-xs font-bold text-ink-secondary">
               Select New Date ({booking.customerTimezone})
             </label>
             <input
@@ -124,12 +123,12 @@ export function RescheduleModal({ booking, onClose, onRescheduled }: RescheduleM
                 setSelectedSlot(null);
                 setFormError(null);
               }}
-              className="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 shadow-xs outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              className="hl-input hl-num"
             />
           </div>
 
           <div>
-            <p className="mb-2 text-sm font-medium text-slate-700">Available Slots</p>
+            <p className="mb-2 text-xs font-bold text-ink-secondary">Available Slots</p>
             {slotsQuery.isLoading ? (
               <LoadingSkeleton rows={3} />
             ) : slotsQuery.isError ? (
@@ -155,18 +154,34 @@ export function RescheduleModal({ booking, onClose, onRescheduled }: RescheduleM
                         setFormError(null);
                       }}
                       aria-pressed={isSelected}
-                      className={`rounded-xl border p-3 text-left transition ${
+                      className={`group flex items-center justify-between gap-2.5 rounded-xl border px-3.5 py-2.5 text-left transition ${
                         isSelected
-                          ? 'border-indigo-600 bg-indigo-50 ring-2 ring-indigo-500/20'
-                          : 'border-slate-200 hover:border-indigo-300 hover:bg-slate-50'
+                          ? 'border-pine bg-pine text-white shadow-card'
+                          : 'border-line bg-surface text-ink hover:border-pine hover:shadow-card'
                       }`}
                     >
-                      <div className="text-sm font-semibold text-slate-900">
-                        {formatSlotLabel(slot.startsAtUtc, booking.customerTimezone)}
-                      </div>
-                      <div className="mt-0.5 text-xs text-slate-500">
-                        Provider: {formatSlotLabel(slot.startsAtUtc, providerTz)}
-                      </div>
+                      <span className="min-w-0">
+                        <span className="hl-num block text-xs font-bold">
+                          {formatSlotLabel(slot.startsAtUtc, booking.customerTimezone)}
+                        </span>
+                        <span
+                          className={`mt-0.5 block truncate text-[11px] ${
+                            isSelected ? 'text-white/70' : 'text-ink-muted'
+                          }`}
+                        >
+                          Provider ·{' '}
+                          <span className="hl-num">{formatSlotLabel(slot.startsAtUtc, providerTz)}</span>
+                        </span>
+                      </span>
+                      <span
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                          isSelected
+                            ? 'border-white/30 bg-white/15 text-white'
+                            : 'border-line text-transparent group-hover:border-pine-mist'
+                        }`}
+                      >
+                        <IconCheck className="h-3 w-3" />
+                      </span>
                     </button>
                   );
                 })}
@@ -177,24 +192,20 @@ export function RescheduleModal({ booking, onClose, onRescheduled }: RescheduleM
           {formError ? (
             <div
               role="alert"
-              className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+              className="rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger"
             >
               {formError}
             </div>
           ) : null}
 
-          <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-            >
+          <div className="flex justify-end gap-2.5 border-t border-line pt-4">
+            <button type="button" onClick={onClose} className="hl-btn-secondary">
               Cancel
             </button>
             <button
               type="submit"
               disabled={!selectedSlot || rescheduleMutation.isPending}
-              className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700 disabled:opacity-50"
+              className="hl-btn-primary"
             >
               {rescheduleMutation.isPending ? 'Rescheduling...' : 'Confirm Reschedule'}
             </button>
