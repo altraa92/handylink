@@ -2,6 +2,7 @@ import type { ProviderProfileUpdateInput } from '@handylink/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { apiFetch } from '../../api/client';
+import { EscrowShieldSvg } from '../../components/BrandSvg';
 import { StatusBadge } from '../../components/States';
 import { describeError, formatUtcTimestamp, providerKeys, useProviderDashboard } from './api';
 import type {
@@ -163,8 +164,25 @@ function OnboardingContent({ profile }: { profile: ProviderProfileDto }) {
   const isApproved = profile.kycStatus === 'approved';
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <FeedbackNotice feedback={feedback} />
+
+      <div className="flex flex-col gap-4 rounded-2xl border border-trust-line bg-trust-soft p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3.5">
+          <EscrowShieldSvg className="h-11 w-11 shrink-0" />
+          <div>
+            <p className="hl-eyebrow text-trust">Escrow-protected workspace</p>
+            <h2 className="mt-1 font-serif text-xl leading-tight text-ink">
+              Verify once. Get paid with confidence.
+            </h2>
+            <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-ink-secondary">
+              HandyLink holds customer payments in escrow and releases them only after a job is
+              confirmed. Completing KYC and connecting payouts unlocks that flow for your listings.
+            </p>
+          </div>
+        </div>
+        <StatusBadge status={profile.kycStatus} />
+      </div>
 
       <SectionCard
         title="Identity verification (KYC)"
@@ -173,8 +191,11 @@ function OnboardingContent({ profile }: { profile: ProviderProfileDto }) {
       >
         <div className="space-y-4">
           {profile.kycStatus === 'rejected' ? (
-            <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
-              <p className="font-semibold">Verification rejected</p>
+            <div
+              role="alert"
+              className="rounded-xl border border-danger-line bg-danger-soft p-4 text-[13px] leading-relaxed text-danger"
+            >
+              <p className="font-bold">Verification rejected</p>
               <p className="mt-1">
                 {profile.kycRejectionReason ??
                   'No reason was provided. Please resubmit your identity documents.'}
@@ -182,24 +203,29 @@ function OnboardingContent({ profile }: { profile: ProviderProfileDto }) {
             </div>
           ) : null}
           {!isApproved ? (
-            <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-              <p className="font-semibold">Your listings are not visible yet</p>
+            <div
+              role="status"
+              className="rounded-xl border border-amber-line bg-amber-soft p-4 text-[13px] leading-relaxed text-ink-secondary"
+            >
+              <p className="font-bold text-amber-warm">Your listings are not visible yet</p>
               <p className="mt-1">
                 Services are hidden from discovery until your identity verification is approved.
                 Current status: <StatusBadge status={profile.kycStatus} />.
               </p>
             </div>
           ) : (
-            <p className="text-sm text-emerald-700">
+            <p className="text-[13px] font-medium text-trust">
               Identity approved on {formatUtcTimestamp(profile.kycReviewedAt)}.
             </p>
           )}
 
           <div className="grid gap-4 lg:grid-cols-2">
-            <div className="rounded-xl border border-slate-200 p-4">
-              <h3 className="text-sm font-semibold text-slate-900">Start Stripe Identity</h3>
-              <p className="mt-1 text-xs text-slate-600">
-                Fastest option. We open a secure Stripe verification session in a new step.
+            <div className="rounded-xl border border-line bg-surface p-4 transition hover:border-line-strong">
+              <p className="hl-eyebrow text-copper">Option 01 · Fastest</p>
+              <h3 className="mt-1.5 text-sm font-semibold text-ink">Start Stripe Identity</h3>
+              <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+                We open a secure Stripe verification session in a new step. Usually the quickest
+                route to approval.
               </p>
               <button
                 type="button"
@@ -211,15 +237,16 @@ function OnboardingContent({ profile }: { profile: ProviderProfileDto }) {
               </button>
             </div>
 
-            <div className="rounded-xl border border-slate-200 p-4">
-              <h3 className="text-sm font-semibold text-slate-900">Upload Government ID (Manual Review)</h3>
-              <p className="mt-1 text-xs text-slate-600">
+            <div className="rounded-xl border border-line bg-surface p-4 transition hover:border-line-strong">
+              <p className="hl-eyebrow text-copper">Option 02 · Manual review</p>
+              <h3 className="mt-1.5 text-sm font-semibold text-ink">Upload Government ID</h3>
+              <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
                 JPEG, PNG, WebP or PDF. Our team reviews manually, usually within one business day.
               </p>
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp,application/pdf"
-                className="mt-4 block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-slate-700"
+                className="mt-4 block w-full text-xs text-ink-secondary file:mr-3 file:rounded-lg file:border file:border-line file:bg-linen file:px-3 file:py-2 file:text-[13px] file:font-semibold file:text-ink hover:file:bg-linen-deep"
                 disabled={uploadManualId.isPending}
                 onChange={(event) => {
                   const file = event.target.files?.[0];
@@ -228,14 +255,15 @@ function OnboardingContent({ profile }: { profile: ProviderProfileDto }) {
                 }}
               />
               {uploadManualId.isPending ? (
-                <p className="mt-2 text-xs text-slate-500">Uploading document…</p>
+                <p className="mt-2 text-xs text-ink-muted">Uploading document…</p>
               ) : null}
             </div>
           </div>
 
-          <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-4">
-            <h3 className="text-sm font-semibold text-slate-900">Stripe Connect payout setup</h3>
-            <p className="mt-1 text-xs text-slate-600">
+          <div className="rounded-xl border border-copper-line bg-copper-soft p-4">
+            <p className="hl-eyebrow text-copper">Payouts</p>
+            <h3 className="mt-1.5 text-sm font-semibold text-ink">Stripe Connect setup</h3>
+            <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
               Connect a payout account so completed jobs can be transferred to you.
               {profile.stripeAccountId ? ` Connected account: ${profile.stripeAccountId}` : ''}
             </p>
@@ -251,125 +279,136 @@ function OnboardingContent({ profile }: { profile: ProviderProfileDto }) {
         </div>
       </SectionCard>
 
-      <SectionCard
-        title="Provider profile & cancellation policy"
-        description="Set your service area and the refund policy applied when you cancel a booking."
-      >
-        <form onSubmit={submitProfile} className="space-y-5">
-          <Field label="Bio" hint="Tell customers about your experience (max 2000 characters).">
-            <textarea
-              className={`${inputClass} min-h-24`}
-              value={form.bio}
-              maxLength={2000}
-              onChange={(event) => update({ bio: event.target.value })}
-            />
-          </Field>
+      <form onSubmit={submitProfile} className="grid gap-5 lg:grid-cols-2">
+        <SectionCard
+          title="Provider profile"
+          description="Tell customers who you are and where you work."
+        >
+          <div className="space-y-4">
+            <Field label="Bio" hint="Tell customers about your experience (max 2000 characters).">
+              <textarea
+                className={`${inputClass} min-h-24`}
+                value={form.bio}
+                maxLength={2000}
+                onChange={(event) => update({ bio: event.target.value })}
+              />
+            </Field>
 
-          <div>
-            <p className="mb-2 text-sm font-medium text-slate-700">Quick city presets</p>
-            <div className="flex flex-wrap gap-2">
-              {CITY_PRESETS.map((preset) => (
-                <button
-                  key={preset.label}
-                  type="button"
-                  className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-indigo-400 hover:text-indigo-700"
-                  onClick={() => applyPreset(preset)}
-                >
-                  {preset.label}
-                </button>
-              ))}
+            <div>
+              <p className="hl-eyebrow mb-2 text-ink-muted">Quick city presets</p>
+              <div className="flex flex-wrap gap-2">
+                {CITY_PRESETS.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    className="rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink-secondary transition hover:border-copper-line hover:text-copper"
+                    onClick={() => applyPreset(preset)}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="City label">
-              <input
-                className={inputClass}
-                value={form.cityLabel}
-                maxLength={120}
-                onChange={(event) => update({ cityLabel: event.target.value })}
-                placeholder="e.g. Austin, TX"
-              />
-            </Field>
-            <Field label="Service radius (km)">
-              <input
-                type="number"
-                className={inputClass}
-                min={1}
-                max={500}
-                value={form.serviceRadiusKm}
-                onChange={(event) => update({ serviceRadiusKm: event.target.value })}
-              />
-            </Field>
-            <Field label="Latitude">
-              <input
-                type="number"
-                step="any"
-                className={inputClass}
-                value={form.lat}
-                onChange={(event) => update({ lat: event.target.value })}
-                placeholder="30.2672"
-              />
-            </Field>
-            <Field label="Longitude">
-              <input
-                type="number"
-                step="any"
-                className={inputClass}
-                value={form.lng}
-                onChange={(event) => update({ lng: event.target.value })}
-                placeholder="-97.7431"
-              />
-            </Field>
-          </div>
-
-          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-            <h3 className="text-sm font-semibold text-slate-900">Cancellation policy</h3>
-            <p className="mt-1 text-xs text-slate-600">
-              Applied when you cancel. Provider cancellations always issue a 100% refund and add a
-              cancellation strike.
-            </p>
-            <div className="mt-4 grid gap-4 sm:grid-cols-3">
-              <Field label="Full refund if cancelled ≥ hours before">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="City label">
                 <input
-                  type="number"
                   className={inputClass}
-                  min={0}
-                  max={720}
-                  value={form.fullRefundHours}
-                  onChange={(event) => update({ fullRefundHours: event.target.value })}
+                  value={form.cityLabel}
+                  maxLength={120}
+                  onChange={(event) => update({ cityLabel: event.target.value })}
+                  placeholder="e.g. Austin, TX"
                 />
               </Field>
-              <Field label="Partial refund threshold (hours)">
+              <Field label="Service radius (km)">
                 <input
                   type="number"
-                  className={inputClass}
-                  min={0}
-                  max={720}
-                  value={form.partialRefundHours}
-                  onChange={(event) => update({ partialRefundHours: event.target.value })}
-                />
-              </Field>
-              <Field label="Partial refund (bps)" hint="5000 bps = 50% of the booking price.">
-                <input
-                  type="number"
-                  className={inputClass}
-                  min={0}
-                  max={10000}
-                  value={form.partialRefundBps}
-                  onChange={(event) => update({ partialRefundBps: event.target.value })}
+                  className={`${inputClass} hl-num`}
+                  min={1}
+                  max={500}
+                  value={form.serviceRadiusKm}
+                  onChange={(event) => update({ serviceRadiusKm: event.target.value })}
                 />
               </Field>
             </div>
           </div>
+        </SectionCard>
 
-          <div className="flex justify-end">
+        <SectionCard
+          title="Location & cancellation policy"
+          description="Set your coordinates and the refund policy applied when you cancel."
+          actions={
             <button type="submit" className={primaryButtonClass} disabled={saveProfile.isPending}>
               {saveProfile.isPending ? 'Saving…' : 'Save profile'}
             </button>
+          }
+        >
+          <div className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Latitude">
+                <input
+                  type="number"
+                  step="any"
+                  className={`${inputClass} hl-num`}
+                  value={form.lat}
+                  onChange={(event) => update({ lat: event.target.value })}
+                  placeholder="30.2672"
+                />
+              </Field>
+              <Field label="Longitude">
+                <input
+                  type="number"
+                  step="any"
+                  className={`${inputClass} hl-num`}
+                  value={form.lng}
+                  onChange={(event) => update({ lng: event.target.value })}
+                  placeholder="-97.7431"
+                />
+              </Field>
+            </div>
+
+            <div className="rounded-xl border border-line bg-linen/50 p-4">
+              <p className="hl-eyebrow text-copper">Cancellation policy</p>
+              <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+                Applied when you cancel. Provider cancellations always issue a 100% refund and add a
+                cancellation strike.
+              </p>
+              <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                <Field label="Full refund if cancelled ≥ hours before">
+                  <input
+                    type="number"
+                    className={`${inputClass} hl-num`}
+                    min={0}
+                    max={720}
+                    value={form.fullRefundHours}
+                    onChange={(event) => update({ fullRefundHours: event.target.value })}
+                  />
+                </Field>
+                <Field label="Partial refund threshold (hours)">
+                  <input
+                    type="number"
+                    className={`${inputClass} hl-num`}
+                    min={0}
+                    max={720}
+                    value={form.partialRefundHours}
+                    onChange={(event) => update({ partialRefundHours: event.target.value })}
+                  />
+                </Field>
+                <Field label="Partial refund (bps)" hint="5000 bps = 50% of the booking price.">
+                  <input
+                    type="number"
+                    className={`${inputClass} hl-num`}
+                    min={0}
+                    max={10000}
+                    value={form.partialRefundBps}
+                    onChange={(event) => update({ partialRefundBps: event.target.value })}
+                  />
+                </Field>
+              </div>
+            </div>
           </div>
-        </form>
-      </SectionCard>
+        </SectionCard>
+      </form>
     </div>
   );
 }
