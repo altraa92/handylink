@@ -1,0 +1,197 @@
+# Render PaaS Blueprint for HandyLink
+# Production deploys natively on Render (API, BullMQ Worker, Static Web SPA, Postgres + PostGIS, Redis).
+# Note: After provisioning handylink-db, ensure PostGIS is enabled (`CREATE EXTENSION IF NOT EXISTS postgis;`
+# is included in 0000_init.sql and runs automatically via preDeployCommand).
+
+databases:
+  - name: handylink-db
+    plan: free # Upgrade to starter for production persistence & backups
+    postgresMajorVersion: '16'
+
+services:
+  - type: keyvalue
+    name: handylink-redis
+    plan: free # Upgrade to starter for production
+    ipAllowList: []
+
+  - type: web
+    name: handylink-api
+    runtime: node
+    plan: free # Upgrade to starter for always-on zero-cold-start API
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter @handylink/shared build && pnpm --filter @handylink/api build
+    preDeployCommand: pnpm --filter @handylink/api db:migrate
+    startCommand: pnpm --filter @handylink/api start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: handylink-db
+          property: connectionString
+      - key: DATABASE_SSL
+        value: 'true'
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: handylink-redis
+          property: connectionString
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: COOKIE_SECRET
+        generateValue: true
+      - key: MANUAL_WEBHOOK_SECRET
+        generateValue: true
+      - key: PAYMENT_PROVIDER
+        value: manual
+      - key: DEFAULT_CURRENCY
+        value: USD
+      - key: PRO_PLAN_PRICE_MINOR
+        value: '2900'
+      - key: ALLOW_TEST_HELPERS
+        value: 'false'
+      - key: APP_URL
+        sync: false # Set to https://handylink-web.onrender.com (or custom domain)
+      - key: API_URL
+        sync: false # Set to https://handylink-api.onrender.com
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_PUBLISHABLE_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_CONNECT_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_PRO_PRICE_ID
+        sync: false
+      - key: MANUAL_BANK_NAME
+        sync: false
+      - key: MANUAL_BANK_ACCOUNT_NAME
+        sync: false
+      - key: MANUAL_BANK_ACCOUNT_NUMBER
+        sync: false
+      - key: MANUAL_BANK_ROUTING
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_CALLBACK_URL
+        sync: false
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_PUBLIC_URL
+        sync: false
+      - key: S3_REGION
+        sync: false
+      - key: S3_ACCESS_KEY
+        sync: false
+      - key: S3_SECRET_KEY
+        sync: false
+      - key: S3_BUCKET_PUBLIC
+        sync: false
+      - key: S3_BUCKET_PRIVATE
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+
+  - type: worker
+    name: handylink-worker
+    runtime: node
+    plan: starter # Render background workers require starter or higher
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter @handylink/shared build && pnpm --filter @handylink/api build
+    startCommand: pnpm --filter @handylink/api start:worker
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: handylink-db
+          property: connectionString
+      - key: DATABASE_SSL
+        value: 'true'
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: handylink-redis
+          property: connectionString
+      - key: JWT_ACCESS_SECRET
+        sync: false # Copy exact value generated on handylink-api
+      - key: JWT_REFRESH_SECRET
+        sync: false # Copy exact value generated on handylink-api
+      - key: COOKIE_SECRET
+        sync: false # Copy exact value generated on handylink-api
+      - key: MANUAL_WEBHOOK_SECRET
+        sync: false # Copy exact value generated on handylink-api
+      - key: PAYMENT_PROVIDER
+        value: manual
+      - key: DEFAULT_CURRENCY
+        value: USD
+      - key: PRO_PLAN_PRICE_MINOR
+        value: '2900'
+      - key: ALLOW_TEST_HELPERS
+        value: 'false'
+      - key: APP_URL
+        sync: false
+      - key: API_URL
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_PUBLISHABLE_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_CONNECT_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_PRO_PRICE_ID
+        sync: false
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_PUBLIC_URL
+        sync: false
+      - key: S3_REGION
+        sync: false
+      - key: S3_ACCESS_KEY
+        sync: false
+      - key: S3_SECRET_KEY
+        sync: false
+      - key: S3_BUCKET_PUBLIC
+        sync: false
+      - key: S3_BUCKET_PRIVATE
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+
+  - type: web
+    name: handylink-web
+    runtime: static
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter @handylink/shared build && pnpm --filter @handylink/web build
+    staticPublishPath: apps/web/dist
+    envVars:
+      - key: VITE_API_URL
+        value: '' # Empty so /api/* routes same-origin through Render rewrite for SameSite=Lax cookies
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://handylink-api.onrender.com/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html

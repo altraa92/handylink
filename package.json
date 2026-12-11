@@ -8,6 +8,7 @@
   },
   "scripts": {
     "db:migrate": "pnpm --filter @handylink/api db:migrate",
+    "db:seed": "pnpm --filter @handylink/api db:seed",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
     "build": "pnpm --filter @handylink/shared build && pnpm --filter @handylink/api build && pnpm --filter @handylink/web build",

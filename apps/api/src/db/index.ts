@@ -3,7 +3,18 @@ import pg from 'pg';
 import { env } from '../config/env.js';
 import * as schema from './schema/index.js';
 
-export const pool = new pg.Pool({ connectionString: env.DATABASE_URL, max: 20 });
+function resolveSsl(connectionString: string): pg.PoolConfig['ssl'] {
+  if (process.env.DATABASE_SSL === 'true' || connectionString.includes('sslmode=require')) {
+    return { rejectUnauthorized: false };
+  }
+  return undefined;
+}
+
+export const pool = new pg.Pool({
+  connectionString: env.DATABASE_URL,
+  max: 20,
+  ssl: resolveSsl(env.DATABASE_URL),
+});
 
 export const db = drizzle(pool, { schema });
 

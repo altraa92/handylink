@@ -1,0 +1,149 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: handylink
+          POSTGRES_PASSWORD: handylink_dev
+          POSTGRES_DB: handylink
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U handylink -d handylink"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=10
+
+      mailpit:
+        image: axllent/mailpit:latest
+        ports:
+          - 1025:1025
+          - 8025:8025
+
+    env:
+      NODE_ENV: test
+      APP_URL: http://localhost:5173
+      API_URL: http://localhost:4000
+      PORT: '4000'
+      DATABASE_URL: postgresql://handylink:handylink_dev@127.0.0.1:5432/handylink
+      DATABASE_SSL: 'false'
+      TEST_DATABASE_URL: postgresql://handylink:handylink_dev@127.0.0.1:5432/handylink_test
+      REDIS_URL: redis://127.0.0.1:6379
+      TEST_REDIS_URL: redis://127.0.0.1:6379/1
+      JWT_ACCESS_SECRET: ci_jwt_access_secret_min_32_characters_long_01
+      JWT_REFRESH_SECRET: ci_jwt_refresh_secret_min_32_characters_long_02
+      COOKIE_SECRET: ci_cookie_secret_min_32_characters_long_00000003
+      MANUAL_WEBHOOK_SECRET: ci_manual_whsec_secret_min_32_characters_04
+      PAYMENT_PROVIDER: manual
+      DEFAULT_CURRENCY: USD
+      PRO_PLAN_PRICE_MINOR: '2900'
+      ALLOW_TEST_HELPERS: 'true'
+      S3_ENDPOINT: http://127.0.0.1:9000
+      S3_PUBLIC_URL: http://127.0.0.1:9000
+      S3_REGION: us-east-1
+      S3_ACCESS_KEY: minioadmin
+      S3_SECRET_KEY: minioadmin
+      S3_BUCKET_PUBLIC: handylink-public
+      S3_BUCKET_PRIVATE: handylink-private
+      SMTP_HOST: 127.0.0.1
+      SMTP_PORT: '1025'
+      EMAIL_FROM: HandyLink <noreply@handylink.local>
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Build shared contracts
+        run: pnpm --filter @handylink/shared build
+
+      - name: Run database migrations
+        run: pnpm db:migrate
+
+      - name: Verify idempotent database seed (2x runs)
+        run: |
+          pnpm db:seed
+          pnpm db:seed
+
+      - name: Prepare test database
+        run: |
+          pnpm --filter @handylink/api exec node -e "
+            import('pg').then(async ({ default: pg }) => {
+              const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+              await client.connect();
+              const res = await client.query(\"SELECT 1 FROM pg_database WHERE datname = 'handylink_test'\");
+              if (res.rowCount === 0) await client.query('CREATE DATABASE handylink_test');
+              await client.end();
+            });
+          "
+          DATABASE_URL="${{ env.TEST_DATABASE_URL }}" pnpm db:migrate
+
+      - name: Start MinIO and initialize buckets
+        run: |
+          docker run -d --name minio -p 9000:9000 \
+            -e MINIO_ROOT_USER=minioadmin \
+            -e MINIO_ROOT_PASSWORD=minioadmin \
+            minio/minio:latest server /data
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:9000/minio/health/live; then break; fi
+            sleep 1
+          done
+          pnpm --filter @handylink/api exec node -e "
+            import('@aws-sdk/client-s3').then(async ({ S3Client, CreateBucketCommand }) => {
+              const s3 = new S3Client({
+                region: 'us-east-1',
+                endpoint: 'http://127.0.0.1:9000',
+                forcePathStyle: true,
+                credentials: { accessKeyId: 'minioadmin', secretAccessKey: 'minioadmin' },
+              });
+              for (const Bucket of ['handylink-public', 'handylink-private']) {
+                await s3.send(new CreateBucketCommand({ Bucket })).catch(() => {});
+              }
+            });
+          "
+
+      - name: Run test suite
+        run: pnpm test
+
+      - name: Build all packages
+        run: pnpm build

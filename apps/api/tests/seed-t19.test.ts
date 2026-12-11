@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { count, eq } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { db } from '../src/db/index.js';
+import { closeDb, db } from '../src/db/index.js';
 import {
   bookings,
   disputes,
@@ -14,18 +14,19 @@ import {
 } from '../src/db/schema/index.js';
 import { runSeed } from '../src/db/seed.js';
 import { verifyGlobalLedgerBalance } from '../src/modules/ledger/ledger.service.js';
-import { resetTestState, teardownTestResources } from './setup.js';
+import { closeTestResources, resetDatabase } from './setup.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '../../..');
 
 describe('T19 — Idempotent Seed, Render Blueprint, CI & README', () => {
   beforeEach(async () => {
-    await resetTestState();
+    await resetDatabase();
   });
 
   afterAll(async () => {
-    await teardownTestResources();
+    await closeTestResources();
+    await closeDb();
   });
 
   it('seeds realistic showcase data idempotently with a balanced double-entry ledger (Delta = 0)', async () => {
