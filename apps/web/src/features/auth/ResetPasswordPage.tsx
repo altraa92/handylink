@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ApiClientError } from '../../api/client';
+import { IconArrowRight, IconCheck } from '../../components/BrandSvg';
+import { AuthShell } from './AuthShell';
 import { useResetPasswordMutation } from './api';
 
 export function ResetPasswordPage() {
@@ -46,99 +48,111 @@ export function ResetPasswordPage() {
   };
 
   return (
-    <div className="mx-auto max-w-md px-4 py-12 sm:px-6">
-      <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Set a new password</h1>
-        <p className="mt-1.5 text-sm text-slate-600">
-          Choose a strong password of at least 8 characters for your HandyLink account.
-        </p>
-
-        {completed ? (
-          <div className="mt-6 space-y-4">
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+    <AuthShell
+      eyebrow="Security Update"
+      title="Set a new password"
+      subtitle="Choose a strong password of at least 8 characters for your HandyLink account."
+      asideHeadline="Fresh credentials, seamless continuity."
+      asideBody="Once updated, sign back in to access your active holds, bookings, and escrow ledger."
+    >
+      {completed ? (
+        <div className="space-y-5">
+          <div className="flex items-start gap-3 rounded-xl border border-trust-line bg-trust-soft p-4 text-sm text-pine">
+            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-trust text-white">
+              <IconCheck className="h-3.5 w-3.5" />
+            </span>
+            <p className="font-medium">
               Your password has been updated. Please sign in with your new credentials.
-            </div>
-            <Link
-              to="/login"
-              className="inline-flex w-full justify-center rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
-            >
-              Sign in
-            </Link>
+            </p>
           </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-            {errorMessage ? (
-              <div
-                role="alert"
-                className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
-              >
-                {errorMessage}
-              </div>
-            ) : null}
-
-            {!searchParams.get('token') ? (
-              <div>
-                <label htmlFor="reset-token" className="block text-sm font-medium text-slate-700">
-                  Reset token
-                </label>
-                <input
-                  id="reset-token"
-                  type="text"
-                  required
-                  value={token}
-                  onChange={(e) => setToken(e.target.value)}
-                  placeholder="Paste reset token"
-                  className="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 shadow-xs outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
-                />
-              </div>
-            ) : null}
-
-            <div>
-              <label htmlFor="reset-password" className="block text-sm font-medium text-slate-700">
-                New password
-              </label>
-              <input
-                id="reset-password"
-                type="password"
-                required
-                minLength={8}
-                maxLength={128}
-                autoComplete="new-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="At least 8 characters"
-                className="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 shadow-xs outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="reset-confirm" className="block text-sm font-medium text-slate-700">
-                Confirm password
-              </label>
-              <input
-                id="reset-confirm"
-                type="password"
-                required
-                minLength={8}
-                maxLength={128}
-                autoComplete="new-password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Re-enter your new password"
-                className="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 shadow-xs outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={resetMutation.isPending}
-              className="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+          <Link to="/login" className="hl-btn-primary w-full py-2.5">
+            Sign in
+            <IconArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {errorMessage ? (
+            <div
+              role="alert"
+              className="rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm font-medium text-danger"
             >
-              {resetMutation.isPending ? 'Updating password...' : 'Update password'}
-            </button>
-          </form>
-        )}
-      </div>
-    </div>
+              {errorMessage}
+            </div>
+          ) : null}
+
+          {!searchParams.get('token') ? (
+            <div>
+              <label htmlFor="reset-token" className="block text-sm font-semibold text-ink">
+                Reset token
+              </label>
+              <input
+                id="reset-token"
+                type="text"
+                required
+                value={token}
+                onChange={(e) => setToken(e.target.value)}
+                placeholder="Paste reset token"
+                className="hl-input hl-num mt-1.5"
+              />
+            </div>
+          ) : null}
+
+          <div>
+            <label htmlFor="reset-password" className="block text-sm font-semibold text-ink">
+              New password
+            </label>
+            <input
+              id="reset-password"
+              type="password"
+              required
+              minLength={8}
+              maxLength={128}
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="At least 8 characters"
+              className="hl-input mt-1.5"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="reset-confirm" className="block text-sm font-semibold text-ink">
+              Confirm password
+            </label>
+            <input
+              id="reset-confirm"
+              type="password"
+              required
+              minLength={8}
+              maxLength={128}
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="Re-enter your new password"
+              className="hl-input mt-1.5"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={resetMutation.isPending}
+            className="hl-btn-primary w-full py-2.5"
+          >
+            {resetMutation.isPending ? 'Updating password...' : 'Update password'}
+          </button>
+
+          <p className="pt-2 text-center text-sm text-ink-secondary">
+            Need a new reset link?{' '}
+            <Link
+              to="/forgot-password"
+              className="font-semibold text-copper transition hover:text-copper-hover hover:underline"
+            >
+              Request another
+            </Link>
+          </p>
+        </form>
+      )}
+    </AuthShell>
   );
 }
