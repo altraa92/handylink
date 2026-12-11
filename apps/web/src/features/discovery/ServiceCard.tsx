@@ -20,6 +20,9 @@ export function ServiceCard({ item }: { item: ServiceSearchItemDto }) {
             src={photoUrl}
             alt={item.title}
             loading="lazy"
+            decoding="async"
+            width={800}
+            height={600}
             onError={() => setImgFailed(true)}
             className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.04]"
           />

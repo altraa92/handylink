@@ -26,8 +26,9 @@ export function AuthShell({
         {/* Clean editorial lifestyle photo showcase */}
         <div className="relative hidden min-h-[540px] flex-col justify-between overflow-hidden bg-neutral-900 p-8 text-white lg:col-span-5 lg:flex">
           <img
-            src="/images/auth-interior.jpg"
+            src="/images/auth-interior.webp"
             alt="Sunlit modern home interior"
+            decoding="async"
             className="absolute inset-0 h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/90 via-neutral-950/45 to-neutral-950/30" />

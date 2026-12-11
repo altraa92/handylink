@@ -8,17 +8,17 @@ export const CATEGORY_LABELS: Record<ServiceCategory, string> = {
 };
 
 const CATEGORY_DEFAULT_PHOTOS: Record<ServiceCategory, string> = {
-  cleaning: '/images/services/cleaning-deep.jpg',
-  plumbing: '/images/services/plumbing-pipe.jpg',
-  electrical: '/images/services/electrical-smart.jpg',
-  tutoring: '/images/services/tutoring-math.jpg',
+  cleaning: '/images/services/cleaning-deep.webp',
+  plumbing: '/images/services/plumbing-pipe.webp',
+  electrical: '/images/services/electrical-smart.webp',
+  tutoring: '/images/services/tutoring-math.webp',
 };
 
 const TITLE_PHOTO_MATCHERS: Array<{ pattern: RegExp; src: string }> = [
-  { pattern: /move[- ]?out|eco/i, src: '/images/services/cleaning-moveout.jpg' },
-  { pattern: /drain|sink|trap/i, src: '/images/services/plumbing-drain.jpg' },
-  { pattern: /diy|coaching|electrical basics/i, src: '/images/services/tutoring-diy.jpg' },
-  { pattern: /sat|calculus|math/i, src: '/images/services/tutoring-math.jpg' },
+  { pattern: /move[- ]?out|eco/i, src: '/images/services/cleaning-moveout.webp' },
+  { pattern: /drain|sink|trap/i, src: '/images/services/plumbing-drain.webp' },
+  { pattern: /diy|coaching|electrical basics/i, src: '/images/services/tutoring-diy.webp' },
+  { pattern: /sat|calculus|math/i, src: '/images/services/tutoring-math.webp' },
 ];
 
 /** Returns the uploaded photo URL if present, or a curated real photograph matching the service. */
