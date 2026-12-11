@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { ApiClientError } from '../../api/client';
+import { IconCheck } from '../../components/BrandSvg';
 import { LoadingSkeleton, StatusBadge } from '../../components/States';
 import {
   useDisputeDetail,
@@ -152,15 +153,16 @@ export function DisputeModal({
 
   return (
     <ModalShell
+      eyebrow="Escrow resolution"
       title={disputeId || isAlreadyDisputed ? 'Dispute & Evidence' : 'Open a Dispute'}
       subtitle={`Booking ${booking.bookingCode}`}
       onClose={onClose}
     >
-      <div className="space-y-5">
+      <div className="space-y-4">
         {formError ? (
           <div
             role="alert"
-            className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+            className="rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger"
           >
             {formError}
           </div>
@@ -169,16 +171,17 @@ export function DisputeModal({
         {successNotice ? (
           <div
             role="status"
-            className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
+            className="flex items-start gap-2.5 rounded-xl border border-trust-line bg-trust-soft px-4 py-3 text-sm text-trust"
           >
-            {successNotice}
+            <IconCheck className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{successNotice}</span>
           </div>
         ) : null}
 
         {disputeId.length === 0 && !isAlreadyDisputed ? (
           <form onSubmit={handleOpenDispute} className="space-y-4">
             <div>
-              <label htmlFor="dispute-reason" className="block text-sm font-medium text-slate-700">
+              <label htmlFor="dispute-reason" className="mb-1.5 block text-xs font-bold text-ink-secondary">
                 Dispute Reason (minimum 10 characters)
               </label>
               <textarea
@@ -190,20 +193,28 @@ export function DisputeModal({
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="Describe what went wrong with the service..."
-                className="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 shadow-xs outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                className="hl-input"
               />
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <p className="text-xs font-semibold text-slate-700">
-                Optional: Attach Initial Evidence (PNG/JPEG/WebP ≤ 5MB, PDF ≤ 10MB)
+            <div className="rounded-xl border border-line bg-linen/50 p-4">
+              <p className="text-xs font-bold text-ink-secondary">
+                Optional: Attach Initial Evidence
               </p>
-              <input
-                type="file"
-                accept="image/png,image/jpeg,image/webp,application/pdf,.png,.jpg,.jpeg,.webp,.pdf"
-                onChange={(e) => setEvidenceFile(e.target.files?.[0] ?? null)}
-                className="mt-2 block w-full text-xs text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
-              />
+              <p className="mt-0.5 text-[11px] text-ink-muted">
+                PNG, JPEG, WebP ≤ 5 MB · PDF ≤ 10 MB
+              </p>
+              <div className="relative mt-2.5 rounded-xl border border-dashed border-line-strong bg-canvas px-4 py-4 text-center transition hover:border-pine hover:bg-pine-soft/30">
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,application/pdf,.png,.jpg,.jpeg,.webp,.pdf"
+                  onChange={(e) => setEvidenceFile(e.target.files?.[0] ?? null)}
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                />
+                <p className="pointer-events-none text-xs font-bold text-ink">
+                  {evidenceFile ? evidenceFile.name : 'Choose file or drop evidence here'}
+                </p>
+              </div>
               {evidenceFile ? (
                 <input
                   type="text"
@@ -211,23 +222,19 @@ export function DisputeModal({
                   value={evidenceDescription}
                   onChange={(e) => setEvidenceDescription(e.target.value)}
                   placeholder="Optional description of this file"
-                  className="mt-2 block w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900"
+                  className="hl-input mt-2.5"
                 />
               ) : null}
             </div>
 
-            <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
-              <button
-                type="button"
-                onClick={onClose}
-                className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-              >
+            <div className="flex justify-end gap-2.5 border-t border-line pt-4">
+              <button type="button" onClick={onClose} className="hl-btn-secondary">
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={openDisputeMutation.isPending || uploadEvidenceMutation.isPending}
-                className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-rose-700 disabled:opacity-60"
+                className="inline-flex items-center justify-center rounded-xl bg-danger px-4 py-2.5 text-sm font-semibold text-white shadow-card transition hover:bg-danger/90 disabled:opacity-55"
               >
                 {openDisputeMutation.isPending ? 'Opening Dispute...' : 'Submit Dispute'}
               </button>
@@ -238,26 +245,26 @@ export function DisputeModal({
             {disputeDetailQuery.isLoading ? (
               <LoadingSkeleton rows={2} />
             ) : activeDispute ? (
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
+              <div className="rounded-xl border border-line bg-linen/60 p-4 text-sm">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs text-slate-500">
-                    Dispute ID: {activeDispute.id}
+                  <span className="hl-num text-xs text-ink-muted">
+                    Dispute {activeDispute.id}
                   </span>
                   <StatusBadge status={activeDispute.status} />
                 </div>
-                <p className="mt-2 text-slate-800">{activeDispute.reason}</p>
+                <p className="mt-2 leading-6 text-ink">{activeDispute.reason}</p>
                 {evidenceList.length > 0 ? (
-                  <div className="mt-3 border-t border-slate-200 pt-2.5">
-                    <p className="text-xs font-semibold text-slate-600">
-                      Uploaded Evidence ({evidenceList.length})
+                  <div className="mt-3 border-t border-line pt-2.5">
+                    <p className="hl-eyebrow text-[10px] text-ink-muted">
+                      Uploaded evidence ({evidenceList.length})
                     </p>
-                    <ul className="mt-1.5 space-y-1 text-xs text-slate-700">
+                    <ul className="mt-1.5 space-y-1 text-xs text-ink-secondary">
                       {evidenceList.map((item) => (
                         <li key={item.id} className="flex items-center justify-between gap-2">
-                          <span className="truncate">
+                          <span className="truncate font-medium">
                             {item.description ?? item.fileS3Key.split('/').pop()}
                           </span>
-                          <span className="shrink-0 font-mono text-[11px] text-slate-500">
+                          <span className="hl-num shrink-0 text-[11px] text-ink-muted">
                             {item.mimeType}
                           </span>
                         </li>
@@ -273,7 +280,7 @@ export function DisputeModal({
                 <div>
                   <label
                     htmlFor="dispute-id-input"
-                    className="block text-sm font-medium text-slate-700"
+                    className="mb-1.5 block text-xs font-bold text-ink-secondary"
                   >
                     Dispute ID
                   </label>
@@ -284,7 +291,7 @@ export function DisputeModal({
                     value={manualDisputeIdInput}
                     onChange={(e) => setManualDisputeIdInput(e.target.value)}
                     placeholder="Paste your Dispute UUID"
-                    className="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono text-slate-900"
+                    className="hl-input hl-num"
                   />
                 </div>
               ) : null}
@@ -292,24 +299,32 @@ export function DisputeModal({
               <div>
                 <label
                   htmlFor="dispute-evidence-file"
-                  className="block text-sm font-medium text-slate-700"
+                  className="mb-1.5 block text-xs font-bold text-ink-secondary"
                 >
                   Upload Evidence File (PNG, JPEG, WebP ≤ 5MB or PDF ≤ 10MB)
                 </label>
-                <input
-                  id="dispute-evidence-file"
-                  type="file"
-                  required
-                  accept="image/png,image/jpeg,image/webp,application/pdf,.png,.jpg,.jpeg,.webp,.pdf"
-                  onChange={(e) => setEvidenceFile(e.target.files?.[0] ?? null)}
-                  className="mt-1.5 block w-full cursor-pointer rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-700 file:mr-4 file:rounded-lg file:border-0 file:bg-indigo-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
-                />
+                <div className="relative rounded-xl border border-dashed border-line-strong bg-canvas px-4 py-4 text-center transition hover:border-pine hover:bg-pine-soft/30">
+                  <input
+                    id="dispute-evidence-file"
+                    type="file"
+                    required
+                    accept="image/png,image/jpeg,image/webp,application/pdf,.png,.jpg,.jpeg,.webp,.pdf"
+                    onChange={(e) => setEvidenceFile(e.target.files?.[0] ?? null)}
+                    className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                  />
+                  <p className="pointer-events-none text-xs font-bold text-ink">
+                    {evidenceFile ? evidenceFile.name : 'Drop evidence file here, or browse'}
+                  </p>
+                  <p className="pointer-events-none mt-1 text-[11px] text-ink-muted">
+                    PNG, JPEG, WebP ≤ 5 MB · PDF ≤ 10 MB
+                  </p>
+                </div>
               </div>
 
               <div>
                 <label
                   htmlFor="dispute-evidence-desc"
-                  className="block text-sm font-medium text-slate-700"
+                  className="mb-1.5 block text-xs font-bold text-ink-secondary"
                 >
                   Description (optional)
                 </label>
@@ -320,22 +335,18 @@ export function DisputeModal({
                   value={evidenceDescription}
                   onChange={(e) => setEvidenceDescription(e.target.value)}
                   placeholder="Photo of incomplete work, invoice, etc."
-                  className="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900"
+                  className="hl-input"
                 />
               </div>
 
-              <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-                >
+              <div className="flex justify-end gap-2.5 border-t border-line pt-4">
+                <button type="button" onClick={onClose} className="hl-btn-secondary">
                   Done
                 </button>
                 <button
                   type="submit"
                   disabled={uploadEvidenceMutation.isPending}
-                  className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700 disabled:opacity-60"
+                  className="hl-btn-primary"
                 >
                   {uploadEvidenceMutation.isPending ? 'Uploading...' : 'Upload Evidence'}
                 </button>

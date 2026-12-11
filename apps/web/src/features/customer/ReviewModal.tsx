@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { ApiClientError } from '../../api/client';
+import { IconStar } from '../../components/BrandSvg';
 import { useCreateReviewMutation, type CustomerBookingListItemDto } from './api';
 import { ModalShell } from './ModalShell';
 
@@ -38,14 +39,15 @@ export function ReviewModal({ booking, onClose, onSubmitted }: ReviewModalProps)
 
   return (
     <ModalShell
+      eyebrow="Verified feedback"
       title="Leave a Verified Review"
       subtitle={`Booking ${booking.bookingCode}`}
       onClose={onClose}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <span className="block text-sm font-medium text-slate-700">Rating (1 to 5 stars)</span>
-          <div className="mt-2 flex items-center gap-2" role="radiogroup" aria-label="Star rating">
+          <span className="block text-xs font-bold text-ink-secondary">Rating (1 to 5 stars)</span>
+          <div className="mt-2 flex items-center gap-1.5" role="radiogroup" aria-label="Star rating">
             {[1, 2, 3, 4, 5].map((star) => {
               const active = star <= rating;
               return (
@@ -55,20 +57,24 @@ export function ReviewModal({ booking, onClose, onSubmitted }: ReviewModalProps)
                   onClick={() => setRating(star)}
                   aria-label={`${star} star${star > 1 ? 's' : ''}`}
                   aria-pressed={rating === star}
-                  className={`rounded-lg px-2.5 py-1.5 text-2xl transition ${
-                    active ? 'text-amber-500' : 'text-slate-300 hover:text-amber-300'
+                  className={`rounded-xl border p-2 transition ${
+                    active
+                      ? 'border-amber-line bg-amber-soft text-gold'
+                      : 'border-line bg-surface text-ink-faint hover:border-amber-line hover:text-gold'
                   }`}
                 >
-                  ★
+                  <IconStar className="h-5 w-5" filled={active} />
                 </button>
               );
             })}
-            <span className="ml-2 text-sm font-semibold text-slate-700">{rating} / 5</span>
+            <span className="hl-num ml-2 rounded-lg bg-linen px-2.5 py-1 text-xs font-bold text-ink">
+              {rating} / 5
+            </span>
           </div>
         </div>
 
         <div>
-          <label htmlFor="review-comment" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="review-comment" className="mb-1.5 block text-xs font-bold text-ink-secondary">
             Comment (optional)
           </label>
           <textarea
@@ -78,31 +84,27 @@ export function ReviewModal({ booking, onClose, onSubmitted }: ReviewModalProps)
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             placeholder="Share details about quality, punctuality, and communication..."
-            className="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 shadow-xs outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+            className="hl-input"
           />
         </div>
 
         {formError ? (
           <div
             role="alert"
-            className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+            className="rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger"
           >
             {formError}
           </div>
         ) : null}
 
-        <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-          >
+        <div className="flex justify-end gap-2.5 border-t border-line pt-4">
+          <button type="button" onClick={onClose} className="hl-btn-secondary">
             Cancel
           </button>
           <button
             type="submit"
             disabled={reviewMutation.isPending}
-            className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700 disabled:opacity-60"
+            className="hl-btn-primary"
           >
             {reviewMutation.isPending ? 'Submitting...' : 'Submit Review'}
           </button>
