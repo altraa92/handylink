@@ -9,9 +9,11 @@ import {
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { apiFetch } from '../../api/client';
+import { CategoryIcon, CategoryIllustration, IconCheck } from '../../components/BrandSvg';
 import { describeError, formatUtcTimestamp, providerKeys, useProviderDashboard, useProviderServices } from './api';
 import type { ProviderServiceDto, ServicePhotoResponse } from './types';
 import {
+  CapMeter,
   ConfirmDialog,
   FeedbackNotice,
   Field,
@@ -19,6 +21,7 @@ import {
   primaryButtonClass,
   secondaryButtonClass,
   SectionCard,
+  selectClass,
   TabStateView,
   dangerButtonClass,
   type Feedback,
@@ -192,7 +195,7 @@ export function ServicesTab() {
     setForm((current) => ({ ...current, ...patch }));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <FeedbackNotice feedback={feedback} />
 
       <SectionCard
@@ -204,26 +207,19 @@ export function ServicesTab() {
           </button>
         }
       >
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="text-3xl font-bold tabular-nums text-slate-900">
-              {activeCount} <span className="text-lg font-medium text-slate-500">/ {maxActiveServices}</span>
-            </p>
-            <p className="mt-1 text-xs text-slate-600">
-              Active services (MAX_ACTIVE_SERVICES_BY_PLAN: Free 3 / Pro 25)
-            </p>
-          </div>
-          <span className="text-sm font-medium text-slate-600">{capPercent}%</span>
-        </div>
-        <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
-          <div
-            className={`h-full rounded-full transition-all ${activeCount >= maxActiveServices ? 'bg-rose-500' : 'bg-indigo-600'}`}
-            style={{ width: `${capPercent}%` }}
-          />
+        <CapMeter count={activeCount} max={maxActiveServices} />
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-[11px] text-ink-muted">
+            Active services (MAX_ACTIVE_SERVICES_BY_PLAN: Free 3 / Pro 25)
+          </p>
+          <span className={`hl-num text-xs font-semibold ${capPercent >= 100 ? 'text-copper' : 'text-pine'}`}>
+            {capPercent}% utilized
+          </span>
         </div>
         {activeCount >= maxActiveServices ? (
-          <p className="mt-3 text-xs font-medium text-rose-700">
-            You have reached your active listing cap. Deactivate a service or upgrade to Pro to add more.
+          <p className="mt-2 rounded-lg border border-copper-line bg-copper-soft px-3 py-2 text-xs font-medium text-copper">
+            You have reached your active listing cap. Deactivate a service or upgrade to Pro to add
+            more.
           </p>
         ) : null}
       </SectionCard>
@@ -243,90 +239,105 @@ export function ServicesTab() {
       >
         <div className="grid gap-4 lg:grid-cols-2">
           {services.map((service) => (
-            <article
-              key={service.id}
-              className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
-                    {service.category}
-                  </p>
-                  <h3 className="mt-1 text-base font-semibold text-slate-900">{service.title}</h3>
-                </div>
+            <article key={service.id} className="hl-card overflow-hidden transition hover:shadow-lift">
+              <div className="relative h-28 w-full overflow-hidden border-b border-line bg-linen">
+                {service.photos.length > 0 ? (
+                  <img
+                    src={service.photos[0]}
+                    alt={`${service.title} photo`}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <CategoryIllustration category={service.category} />
+                )}
                 <span
-                  className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${
+                  className={`absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ring-inset ${
                     service.isActive
-                      ? 'bg-emerald-50 text-emerald-800 ring-emerald-200'
-                      : 'bg-slate-100 text-slate-600 ring-slate-200'
+                      ? 'bg-trust-soft text-trust ring-trust-line'
+                      : 'bg-linen text-ink-secondary ring-line'
                   }`}
                 >
+                  {service.isActive ? <IconCheck className="h-3 w-3" /> : null}
                   {service.isActive ? 'Active' : 'Paused'}
                 </span>
               </div>
 
-              <p className="mt-2 line-clamp-3 text-sm text-slate-600">
-                {service.description || 'No description provided.'}
-              </p>
-
-              <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm text-slate-700">
-                <div>
-                  <dt className="inline text-slate-500">Price: </dt>
-                  <dd className="inline font-semibold">{formatMinorUsd(service.priceMinor)}</dd>
+              <div className="p-4">
+                <div className="flex items-center gap-2">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-line bg-linen text-copper">
+                    <CategoryIcon category={service.category} className="h-4 w-4" />
+                  </span>
+                  <p className="hl-eyebrow text-copper">{service.category}</p>
                 </div>
-                <div>
-                  <dt className="inline text-slate-500">Duration: </dt>
-                  <dd className="inline font-semibold">{service.durationMinutes} min</dd>
-                </div>
-              </dl>
+                <h3 className="mt-2 text-[15px] font-semibold text-ink">{service.title}</h3>
+                <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-ink-secondary">
+                  {service.description || 'No description provided.'}
+                </p>
 
-              {service.photos.length > 0 ? (
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {service.photos.map((photo) => (
-                    <img
-                      key={photo}
-                      src={photo}
-                      alt={`${service.title} photo`}
-                      className="h-16 w-16 rounded-lg border border-slate-200 object-cover"
+                <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-3">
+                  <div>
+                    <dt className="hl-eyebrow text-ink-muted">Price</dt>
+                    <dd className="hl-num mt-0.5 text-base font-semibold text-ink">
+                      {formatMinorUsd(service.priceMinor)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="hl-eyebrow text-ink-muted">Duration</dt>
+                    <dd className="hl-num mt-0.5 text-base font-semibold text-ink">
+                      {service.durationMinutes}
+                      <span className="ml-1 text-xs font-medium text-ink-muted">min</span>
+                    </dd>
+                  </div>
+                </dl>
+
+                {service.photos.length > 1 ? (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {service.photos.map((photo) => (
+                      <img
+                        key={photo}
+                        src={photo}
+                        alt={`${service.title} photo`}
+                        className="h-12 w-12 rounded-lg border border-line object-cover"
+                      />
+                    ))}
+                  </div>
+                ) : null}
+
+                <div className="mt-4 border-t border-line pt-3">
+                  <label className="flex flex-col gap-1.5 text-[11px] font-semibold text-ink-secondary">
+                    Add photo (JPEG / PNG / WebP, max 5MB)
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="block w-full text-xs text-ink-secondary file:mr-3 file:rounded-lg file:border file:border-line file:bg-linen file:px-3 file:py-2 file:text-[13px] file:font-semibold file:text-ink hover:file:bg-linen-deep"
+                      disabled={uploadPhoto.isPending && photoTarget === service.id}
+                      onChange={(event) => {
+                        const file = event.target.files?.[0];
+                        if (file) {
+                          setPhotoTarget(service.id);
+                          uploadPhoto.mutate({ id: service.id, file });
+                        }
+                        event.target.value = '';
+                      }}
                     />
-                  ))}
+                  </label>
                 </div>
-              ) : null}
 
-              <div className="mt-4 border-t border-slate-100 pt-4">
-                <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-600">
-                  Add photo (JPEG / PNG / WebP, max 5MB)
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    className="block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-slate-700"
-                    disabled={uploadPhoto.isPending && photoTarget === service.id}
-                    onChange={(event) => {
-                      const file = event.target.files?.[0];
-                      if (file) {
-                        setPhotoTarget(service.id);
-                        uploadPhoto.mutate({ id: service.id, file });
-                      }
-                      event.target.value = '';
-                    }}
-                  />
-                </label>
-              </div>
-
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                <button type="button" className={secondaryButtonClass} onClick={() => openEdit(service)}>
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  className={dangerButtonClass}
-                  onClick={() => setPendingDelete(service)}
-                >
-                  Delete
-                </button>
-                <span className="ml-auto text-xs text-slate-400">
-                  Updated {formatUtcTimestamp(service.updatedAt)}
-                </span>
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <button type="button" className={secondaryButtonClass} onClick={() => openEdit(service)}>
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    className={dangerButtonClass}
+                    onClick={() => setPendingDelete(service)}
+                  >
+                    Delete
+                  </button>
+                  <span className="ml-auto text-[11px] text-ink-muted">
+                    Updated {formatUtcTimestamp(service.updatedAt)}
+                  </span>
+                </div>
               </div>
             </article>
           ))}
@@ -335,19 +346,19 @@ export function ServicesTab() {
 
       {isFormOpen ? (
         <div
-          className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4"
+          className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-pine/60 p-4 backdrop-blur-[2px]"
           role="dialog"
           aria-modal="true"
           aria-label={editing ? 'Edit service' : 'Create service'}
         >
-          <form
-            onSubmit={submitForm}
-            className="w-full max-w-xl rounded-2xl bg-white p-6 shadow-xl"
-          >
-            <h2 className="text-lg font-semibold text-slate-900">
-              {editing ? 'Edit service' : 'Create a service'}
-            </h2>
-            <p className="mt-1 text-sm text-slate-600">
+          <form onSubmit={submitForm} className="hl-card w-full max-w-xl p-6 shadow-lift">
+            <div className="mb-5 flex items-center gap-2.5">
+              <span aria-hidden="true" className="h-5 w-[3px] rounded-full bg-copper" />
+              <h2 className="font-serif text-xl font-semibold text-ink">
+                {editing ? 'Edit service' : 'Create a service'}
+              </h2>
+            </div>
+            <p className="mt-1 text-[13px] text-ink-secondary">
               All prices are stored server-side as integer minor units.
             </p>
 
@@ -355,7 +366,7 @@ export function ServicesTab() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Category">
                   <select
-                    className={inputClass}
+                    className={selectClass}
                     value={form.category}
                     onChange={(event) =>
                       updateForm({ category: event.target.value as ServiceCategory })
@@ -395,7 +406,7 @@ export function ServicesTab() {
                 <Field label="Price (USD)" hint="Converted to integer priceMinor on save.">
                   <input
                     type="number"
-                    className={inputClass}
+                    className={`${inputClass} hl-num`}
                     min="0.01"
                     step="0.01"
                     required
@@ -406,7 +417,7 @@ export function ServicesTab() {
                 <Field label="Duration (minutes)">
                   <input
                     type="number"
-                    className={inputClass}
+                    className={`${inputClass} hl-num`}
                     min={15}
                     max={720}
                     required
@@ -416,10 +427,10 @@ export function ServicesTab() {
                 </Field>
               </div>
 
-              <label className="flex items-center gap-2 text-sm text-slate-700">
+              <label className="flex items-center gap-2 text-[13px] font-medium text-ink-secondary">
                 <input
                   type="checkbox"
-                  className="h-4 w-4 rounded border-slate-300"
+                  className="h-4 w-4 rounded border-line accent-pine"
                   checked={form.isActive}
                   onChange={(event) => updateForm({ isActive: event.target.checked })}
                 />
@@ -459,9 +470,7 @@ export function ServicesTab() {
           title="Delete this service?"
           message={
             <>
-              <p>
-                “{pendingDelete.title}” will be permanently removed from your listings.
-              </p>
+              <p>“{pendingDelete.title}” will be permanently removed from your listings.</p>
               <p className="mt-2">
                 If it has no bookings it is deleted outright; otherwise it is paused instead.
               </p>
