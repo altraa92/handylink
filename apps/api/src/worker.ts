@@ -11,9 +11,16 @@ import {
   QUEUE_NAMES,
 } from './lib/queue.js';
 import { deletePrivateObject } from './lib/s3.js';
+import { handleSubscriptionWebhookEvent } from './modules/admin/index.js';
 import { releaseEscrow } from './modules/bookings/bookings.service.js';
 import { createNotification } from './modules/notifications/notifications.service.js';
 import { getPaymentProvider } from './modules/payments/factory.js';
+import { sweepSubscriptions, type SweepSubscriptionsResult } from './modules/subscriptions/index.js';
+import { registerSubscriptionWebhookHandler } from './modules/webhooks/index.js';
+import { processWebhookEvent } from './modules/webhooks/webhooks.service.js';
+
+// Keep subscription webhook semantics identical to the API process.
+registerSubscriptionWebhookHandler(handleSubscriptionWebhookEvent);
 
 /** Overdue `held` bookings become `expired` and their remote checkout is expired post-commit. */
 export async function sweepExpiredHolds(): Promise<string[]> {
@@ -292,6 +299,7 @@ export interface ReconciliationSweepResult {
   sent1hIds: string[];
   purgedProviderIds: string[];
   retriedEventIds: string[];
+  subscriptionSweep: SweepSubscriptionsResult;
 }
 
 /** Runs every reconciliation pass once; safe to call repeatedly (idempotent). */
@@ -301,6 +309,7 @@ export async function runReconciliationSweep(): Promise<ReconciliationSweepResul
   const { sent24hIds, sent1hIds } = await sweepBookingReminders();
   const purgedProviderIds = await sweepKycPurge();
   const retriedEventIds = await sweepFailedWebhooks();
+  const subscriptionSweep = await sweepSubscriptions();
   return {
     expiredIds,
     releasedIds,
@@ -308,12 +317,14 @@ export async function runReconciliationSweep(): Promise<ReconciliationSweepResul
     sent1hIds,
     purgedProviderIds,
     retriedEventIds,
+    subscriptionSweep,
   };
 }
 
 let activeWorker: Worker | undefined;
+let activeWebhookWorker: Worker | undefined;
 
-/** Starts the 1-minute BullMQ sweeper worker (only invoked by the worker process). */
+/** Starts the 1-minute BullMQ sweeper and webhook-processing workers. */
 export async function startWorker(): Promise<void> {
   if (activeWorker) return;
 
@@ -331,8 +342,19 @@ export async function startWorker(): Promise<void> {
     { connection: getRedisConnectionOptions() },
   );
 
+  activeWebhookWorker = new Worker(
+    QUEUE_NAMES.WEBHOOKS,
+    async (job) => {
+      const { webhookEventId } = job.data as { webhookEventId?: string };
+      if (!webhookEventId) return;
+      await processWebhookEvent(webhookEventId);
+    },
+    { connection: getRedisConnectionOptions() },
+  );
+
   const shutdown = async (): Promise<void> => {
     await activeWorker?.close();
+    await activeWebhookWorker?.close();
     await closeQueues();
     await closeDb();
     process.exit(0);

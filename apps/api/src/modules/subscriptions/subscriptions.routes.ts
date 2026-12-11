@@ -1,5 +1,5 @@
 import { downgradeSubscriptionSchema, upgradeSubscriptionSchema } from '@handylink/shared';
-import type { FastifyPluginAsync, preHandlerAsyncHookHandler } from 'fastify';
+import type { FastifyInstance, FastifyPluginAsync, preHandlerAsyncHookHandler } from 'fastify';
 import { env } from '../../config/env.js';
 import { requireAuth, requireRole } from '../../lib/auth-guard.js';
 import { sha256Hex } from '../../lib/crypto.js';
@@ -16,6 +16,10 @@ const providerGuards: preHandlerAsyncHookHandler[] = [requireAuth, requireRole('
 
 /** Provider subscription management routes. Mounted under `/api/v1`. */
 export const subscriptionsRoutes: FastifyPluginAsync = async (app) => {
+  const reg = (app as FastifyInstance & { _registeredModules?: Set<string> })._registeredModules;
+  if (reg?.has('subscriptions')) return;
+  reg?.add('subscriptions');
+
   app.get('/provider/subscription', { preHandler: providerGuards }, async (req) => {
     return getProviderSubscription(req.authUser!.id);
   });

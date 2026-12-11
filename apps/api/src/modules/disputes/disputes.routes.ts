@@ -1,4 +1,4 @@
-import type { FastifyPluginAsync } from 'fastify';
+import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
 import { requireAuth } from '../../lib/auth-guard.js';
 import { sha256Hex } from '../../lib/crypto.js';
@@ -19,6 +19,10 @@ const idParamSchema = z.object({ id: z.uuid() });
  * - `GET /disputes/:id` returns the dispute, its evidence and booking.
  */
 export const disputesRoutes: FastifyPluginAsync = async (app) => {
+  const reg = (app as FastifyInstance & { _registeredModules?: Set<string> })._registeredModules;
+  if (reg?.has('disputes')) return;
+  reg?.add('disputes');
+
   app.post('/bookings/:id/disputes', { preHandler: requireAuth }, async (req, reply) => {
     const { id } = idParamSchema.parse(req.params);
     const ipHash = sha256Hex(req.ip);

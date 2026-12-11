@@ -1,4 +1,4 @@
-import type { FastifyPluginAsync, preHandlerAsyncHookHandler } from 'fastify';
+import type { FastifyInstance, FastifyPluginAsync, preHandlerAsyncHookHandler } from 'fastify';
 import { requireAuth, requireRole } from '../../lib/auth-guard.js';
 import { generateProviderStatementCsv, getProviderPayoutOverview } from './payouts.service.js';
 
@@ -6,6 +6,10 @@ const providerGuards: preHandlerAsyncHookHandler[] = [requireAuth, requireRole('
 
 /** Provider-facing payout balance, history and CSV statement endpoints. */
 export const payoutsRoutes: FastifyPluginAsync = async (app) => {
+  const reg = (app as FastifyInstance & { _registeredModules?: Set<string> })._registeredModules;
+  if (reg?.has('payouts')) return;
+  reg?.add('payouts');
+
   app.get('/provider/payouts', { preHandler: providerGuards }, async (req) => {
     return getProviderPayoutOverview(req.authUser!.id);
   });

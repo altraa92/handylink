@@ -1,4 +1,4 @@
-import type { FastifyPluginAsync, FastifyRequest } from 'fastify';
+import type { FastifyInstance, FastifyPluginAsync, FastifyRequest } from 'fastify';
 import rawBody from 'fastify-raw-body';
 import { ingestWebhook } from './webhooks.service.js';
 
@@ -17,6 +17,10 @@ function extractRawBodyBuffer(req: FastifyRequest): Buffer {
  * Mounted under `/api/v1`.
  */
 export const webhooksRoutes: FastifyPluginAsync = async (app) => {
+  const reg = (app as FastifyInstance & { _registeredModules?: Set<string> })._registeredModules;
+  if (reg?.has('webhooks')) return;
+  reg?.add('webhooks');
+
   await app.register(rawBody, {
     field: 'rawBody',
     global: false,
