@@ -8,15 +8,31 @@ import { Redis } from 'ioredis';
 import { env } from './config/env.js';
 import { db } from './db/index.js';
 import { registerErrorHandlers } from './lib/errors.js';
+import { adminRoutes, handleSubscriptionWebhookEvent } from './modules/admin/index.js';
 import { authRoutes } from './modules/auth/index.js';
 import { bookingsRoutes } from './modules/bookings/index.js';
+import { disputesRoutes } from './modules/disputes/index.js';
 import { listingsRoutes } from './modules/listings/index.js';
 import { notificationsRoutes } from './modules/notifications/index.js';
+import { payoutsRoutes } from './modules/payouts/index.js';
 import { providersRoutes } from './modules/providers/index.js';
+import { subscriptionsRoutes } from './modules/subscriptions/index.js';
 import { usersRoutes } from './modules/users/index.js';
+import { registerSubscriptionWebhookHandler, webhooksRoutes } from './modules/webhooks/index.js';
+
+declare module 'fastify' {
+  interface FastifyInstance {
+    /** Set of module route plugins already mounted, so Wave 8 tests may re-register them safely. */
+    _registeredModules: Set<string>;
+  }
+}
 
 export async function buildApp(opts: { logger?: boolean } = {}): Promise<FastifyInstance> {
   const app = Fastify({ logger: opts.logger ?? false });
+  app.decorate('_registeredModules', new Set<string>());
+
+  // Subscriptions are notified through the webhook module without a circular import.
+  registerSubscriptionWebhookHandler(handleSubscriptionWebhookEvent);
 
   const redis = new Redis(env.REDIS_URL, { lazyConnect: true, maxRetriesPerRequest: 1 });
   redis.on('error', () => {
@@ -65,6 +81,11 @@ export async function buildApp(opts: { logger?: boolean } = {}): Promise<Fastify
   await app.register(providersRoutes, { prefix: '/api/v1/providers' });
   await app.register(listingsRoutes, { prefix: '/api/v1' });
   await app.register(bookingsRoutes, { prefix: '/api/v1' });
+  await app.register(webhooksRoutes, { prefix: '/api/v1' });
+  await app.register(disputesRoutes, { prefix: '/api/v1' });
+  await app.register(payoutsRoutes, { prefix: '/api/v1' });
+  await app.register(subscriptionsRoutes, { prefix: '/api/v1' });
+  await app.register(adminRoutes, { prefix: '/api/v1/admin' });
 
   app.addHook('onClose', async () => {
     if (redis.status !== 'end') await redis.quit().catch(() => redis.disconnect());
