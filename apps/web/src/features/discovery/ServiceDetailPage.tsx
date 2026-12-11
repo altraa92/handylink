@@ -1,21 +1,41 @@
-import { formatMinorUsd, type ServiceCategory } from '@handylink/shared';
+import { formatMinorUsd } from '@handylink/shared';
 import { DateTime } from 'luxon';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../../api/auth-context';
-import { useServiceDetail, useServiceReviews } from './api';
+import {
+  CategoryIcon,
+  CategoryIllustration,
+  EscrowShieldSvg,
+  IconArrowLeft,
+  IconArrowRight,
+  IconCheck,
+  IconClock,
+  IconLock,
+  IconPin,
+  IconStar,
+  VerifiedProSealSvg,
+} from '../../components/BrandSvg';
 import { EmptyState, ErrorState, LoadingSkeleton, StatusBadge } from '../../components/States';
+import { useServiceDetail, useServiceReviews } from './api';
+import { CATEGORY_LABELS, formatDuration, Monogram } from './catalog';
 
-const CATEGORY_LABELS: Record<ServiceCategory, string> = {
-  cleaning: 'Cleaning',
-  plumbing: 'Plumbing',
-  electrical: 'Electrical',
-  tutoring: 'Tutoring',
-};
-
-function renderStars(rating: number): string {
+function StarRow({ rating }: { rating: number }) {
   const clamped = Math.max(0, Math.min(5, Math.round(rating)));
-  return '★'.repeat(clamped) + '☆'.repeat(5 - clamped);
+  return (
+    <div
+      className="flex items-center gap-0.5"
+      aria-label={`${clamped} out of 5 stars`}
+    >
+      {[1, 2, 3, 4, 5].map((star) => (
+        <IconStar
+          key={star}
+          filled={star <= clamped}
+          className={`h-3.5 w-3.5 ${star <= clamped ? 'text-copper' : 'text-line-strong'}`}
+        />
+      ))}
+    </div>
+  );
 }
 
 export function ServiceDetailPage() {
@@ -28,7 +48,7 @@ export function ServiceDetailPage() {
 
   if (detailQuery.isLoading) {
     return (
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <LoadingSkeleton variant="detail" />
       </div>
     );
@@ -45,8 +65,9 @@ export function ServiceDetailPage() {
           onRetry={() => void detailQuery.refetch()}
         />
         <div className="mt-6">
-          <Link to="/" className="text-sm font-semibold text-indigo-600 hover:underline">
-            ← Back to all services
+          <Link to="/" className="hl-btn-secondary">
+            <IconArrowLeft className="h-4 w-4" />
+            All Services
           </Link>
         </div>
       </div>
@@ -56,28 +77,49 @@ export function ServiceDetailPage() {
   const service = detailQuery.data.service;
   const reviews = reviewsQuery.data?.reviews ?? [];
   const photos = service.photos;
-  const activePhoto = photos[selectedPhotoIdx] ?? photos[0] ?? null;
+  const safePhotoIdx = selectedPhotoIdx < photos.length ? selectedPhotoIdx : 0;
+  const activePhoto = photos[safePhotoIdx] ?? null;
+  const isPro = service.provider.planTier === 'pro';
+  const isKycVerified = service.provider.kycStatus === 'approved';
+  const hasReviews = service.provider.reviewCount > 0;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-      <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-sm text-slate-500">
-        <Link to="/" className="hover:text-indigo-600">
-          Services
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      {/* Architectural Breadcrumb */}
+      <nav
+        aria-label="Breadcrumb"
+        className="mb-6 flex flex-wrap items-center gap-2 text-xs font-semibold text-ink-muted"
+      >
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-ink-secondary transition hover:bg-linen hover:text-pine"
+        >
+          <IconArrowLeft className="h-3.5 w-3.5" />
+          All Services
         </Link>
-        <span>/</span>
-        <Link to={`/?category=${service.category}`} className="hover:text-indigo-600">
+        <span className="text-line-strong" aria-hidden="true">
+          /
+        </span>
+        <Link
+          to={`/?category=${service.category}`}
+          className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-ink-secondary transition hover:bg-linen hover:text-pine"
+        >
+          <CategoryIcon category={service.category} className="h-3.5 w-3.5 text-pine" />
           {CATEGORY_LABELS[service.category]}
         </Link>
-        <span>/</span>
-        <span className="truncate font-medium text-slate-800">{service.title}</span>
+        <span className="hidden text-line-strong sm:inline" aria-hidden="true">
+          /
+        </span>
+        <span className="hidden truncate text-ink sm:inline">{service.title}</span>
       </nav>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-        {/* Main Content */}
-        <div className="space-y-8 lg:col-span-2">
-          {/* Photos */}
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-            <div className="relative aspect-[16/9] w-full bg-slate-100">
+      {/* Asymmetric 12-Col Layout: 7 cols content + 5 cols sticky booking/escrow sidebar */}
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+        {/* Main Content (7 cols) */}
+        <div className="space-y-6 lg:col-span-7">
+          {/* Cover Banner / Photo Gallery */}
+          <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+            <div className="relative aspect-[16/9] w-full overflow-hidden bg-linen">
               {activePhoto ? (
                 <img
                   src={activePhoto}
@@ -85,22 +127,43 @@ export function ServiceDetailPage() {
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-indigo-50 to-slate-100 text-indigo-500">
-                  <span className="text-sm font-semibold tracking-wider uppercase">
-                    {CATEGORY_LABELS[service.category]} Service
-                  </span>
-                </div>
+                <CategoryIllustration category={service.category} />
               )}
+
+              {/* Floating Category Pill & Pro Ribbon */}
+              <div className="absolute top-3.5 left-3.5 flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-surface/92 py-1 pr-3 pl-2.5 text-xs font-semibold text-ink shadow-sm ring-1 ring-black/5 backdrop-blur-sm">
+                  <CategoryIcon category={service.category} className="h-3.5 w-3.5 text-pine" />
+                  {CATEGORY_LABELS[service.category]}
+                </span>
+                {isPro ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-pine/92 py-1 pr-3 pl-2 text-xs font-bold tracking-wide text-canvas shadow-sm backdrop-blur-sm">
+                    <VerifiedProSealSvg className="h-4 w-4" />
+                    Pro Provider
+                  </span>
+                ) : null}
+              </div>
+
+              {photos.length > 1 ? (
+                <span className="hl-num absolute right-3.5 bottom-3.5 rounded-full bg-pine/85 px-2.5 py-0.5 text-[11px] font-semibold text-canvas backdrop-blur-sm">
+                  {safePhotoIdx + 1} / {photos.length}
+                </span>
+              ) : null}
             </div>
+
             {photos.length > 1 ? (
-              <div className="flex gap-2 overflow-x-auto border-t border-slate-100 p-3">
+              <div className="flex gap-2.5 overflow-x-auto border-t border-line bg-canvas/50 p-3">
                 {photos.map((photoUrl, idx) => (
                   <button
-                    key={photoUrl + idx}
+                    key={`${photoUrl}-${idx}`}
                     type="button"
                     onClick={() => setSelectedPhotoIdx(idx)}
-                    className={`h-16 w-24 shrink-0 overflow-hidden rounded-lg border-2 transition ${
-                      idx === selectedPhotoIdx ? 'border-indigo-600' : 'border-transparent opacity-75 hover:opacity-100'
+                    aria-label={`View photo ${idx + 1} of ${photos.length}`}
+                    aria-pressed={idx === safePhotoIdx}
+                    className={`h-16 w-24 shrink-0 overflow-hidden rounded-xl border-2 transition ${
+                      idx === safePhotoIdx
+                        ? 'border-copper shadow-sm'
+                        : 'border-transparent opacity-70 hover:border-line-strong hover:opacity-100'
                     }`}
                   >
                     <img
@@ -114,68 +177,95 @@ export function ServiceDetailPage() {
             ) : null}
           </div>
 
-          {/* Service Info */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
-                {CATEGORY_LABELS[service.category]}
-              </span>
-              {service.provider.planTier === 'pro' ? (
-                <span className="rounded-full bg-indigo-600 px-3 py-1 text-xs font-bold text-white">
-                  Pro Provider
-                </span>
-              ) : null}
-              <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
-                {service.durationMinutes} minutes
+          {/* Service Editorial Overview */}
+          <div className="hl-card p-6 sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="hl-eyebrow flex items-center gap-2 text-copper">
+                <span className="h-1.5 w-1.5 rounded-full bg-copper" aria-hidden="true" />
+                {CATEGORY_LABELS[service.category]} Service
+              </p>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-linen px-3 py-1 text-xs font-semibold text-ink-secondary">
+                <IconClock className="h-3.5 w-3.5 text-pine" />
+                <span className="hl-num">{formatDuration(service.durationMinutes)}</span>
               </span>
             </div>
 
-            <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <h1 className="mt-3 text-2xl leading-tight font-extrabold tracking-[-0.025em] text-ink sm:text-3xl">
               {service.title}
             </h1>
 
-            <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-slate-700 sm:text-base">
+            <p className="mt-4 whitespace-pre-line text-sm leading-7 text-ink-secondary sm:text-[15px]">
               {service.description ?? 'No detailed description provided.'}
             </p>
 
-            {/* Cancellation Policy Summary */}
-            <div className="mt-8 rounded-xl border border-slate-200 bg-slate-50 p-5">
-              <h2 className="text-sm font-semibold text-slate-900">
-                Escrow &amp; Cancellation Policy Summary
-              </h2>
-              <ul className="mt-2.5 space-y-1.5 text-xs text-slate-600 sm:text-sm">
-                <li>
-                  • <strong>100% Upfront Escrow:</strong> Your payment is held safely by HandyLink
-                  until job completion (or 48h auto-release).
+            {/* Escrow & Cancellation Policy Summary */}
+            <div className="mt-8 rounded-xl border border-line bg-canvas p-5">
+              <div className="flex items-center gap-2">
+                <IconLock className="h-4 w-4 text-trust" />
+                <h2 className="hl-eyebrow text-pine">Escrow &amp; Cancellation Policy Summary</h2>
+              </div>
+              <ul className="mt-3.5 space-y-2.5 text-xs leading-relaxed text-ink-secondary sm:text-sm">
+                <li className="flex items-start gap-2.5">
+                  <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-trust-soft text-trust">
+                    <IconCheck className="h-3 w-3" />
+                  </span>
+                  <span>
+                    <strong className="font-semibold text-ink">100% Upfront Escrow:</strong> Your
+                    payment is held safely by HandyLink until job completion (or 48h auto-release).
+                  </span>
                 </li>
-                <li>
-                  • <strong>Standard Cancellation Windows:</strong> Full refund when canceled at
-                  least 48 hours before start; 50% refund between 24–48 hours; non-refundable
-                  within 24 hours.
+                <li className="flex items-start gap-2.5">
+                  <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-trust-soft text-trust">
+                    <IconCheck className="h-3 w-3" />
+                  </span>
+                  <span>
+                    <strong className="font-semibold text-ink">
+                      Standard Cancellation Windows:
+                    </strong>{' '}
+                    Full refund when canceled at least 48 hours before start; 50% refund between
+                    24–48 hours; non-refundable within 24 hours.
+                  </span>
                 </li>
-                <li>
-                  • Exact cancellation rules from the provider are snapshotted onto your booking at
-                  checkout.
+                <li className="flex items-start gap-2.5">
+                  <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-trust-soft text-trust">
+                    <IconCheck className="h-3 w-3" />
+                  </span>
+                  <span>
+                    Exact cancellation rules from the provider are snapshotted onto your booking at
+                    checkout.
+                  </span>
                 </li>
               </ul>
             </div>
           </div>
 
           {/* Verified Customer Reviews */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-slate-900">
-                Verified Customer Reviews ({reviews.length})
-              </h2>
-              {service.provider.reviewCount > 0 ? (
-                <div className="flex items-center gap-1.5 text-sm font-semibold text-amber-700">
-                  <span>★</span>
-                  <span>{service.provider.avgRating.toFixed(1)} average</span>
+          <section className="hl-card p-6 sm:p-8" aria-labelledby="reviews-heading">
+            <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-5">
+              <div>
+                <p className="hl-eyebrow text-ink-muted">Verified Feedback</p>
+                <h2
+                  id="reviews-heading"
+                  className="mt-1 flex items-center gap-2 text-lg font-extrabold text-ink sm:text-xl"
+                >
+                  Verified Customer Reviews
+                  <span className="hl-num rounded-full border border-line bg-linen px-2.5 py-0.5 text-xs font-semibold text-ink-secondary">
+                    {reviews.length}
+                  </span>
+                </h2>
+              </div>
+              {hasReviews ? (
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-copper-line bg-copper-soft px-3 py-1 text-xs font-semibold text-copper-hover">
+                  <IconStar className="h-3.5 w-3.5 text-copper" />
+                  <span className="hl-num font-bold text-ink">
+                    {service.provider.avgRating.toFixed(1)}
+                  </span>
+                  <span>average</span>
                 </div>
               ) : null}
             </div>
 
-            <div className="mt-5">
+            <div className="mt-6">
               {reviewsQuery.isLoading ? (
                 <LoadingSkeleton rows={3} />
               ) : reviewsQuery.isError ? (
@@ -189,27 +279,38 @@ export function ServiceDetailPage() {
                   description="Be the first verified customer to book and review this service."
                 />
               ) : (
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-line">
                   {reviews.map((review) => (
-                    <article key={review.id} className="py-4 first:pt-0 last:pb-0">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5">
-                          <span className="text-sm font-semibold text-slate-900">
-                            {review.reviewerName}
-                          </span>
-                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
-                            Verified Booking
-                          </span>
+                    <article key={review.id} className="py-5 first:pt-0 last:pb-0">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <Monogram name={review.reviewerName} size="md" />
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="truncate text-sm font-bold text-ink">
+                                {review.reviewerName}
+                              </span>
+                              <span className="inline-flex items-center gap-1 rounded-full border border-trust-line bg-trust-soft px-2 py-0.5 text-[11px] font-semibold text-trust">
+                                <IconCheck className="h-3 w-3" />
+                                Verified Booking
+                              </span>
+                            </div>
+                            <div className="mt-1">
+                              <StarRow rating={review.rating} />
+                            </div>
+                          </div>
                         </div>
-                        <span className="text-xs text-slate-500">
+                        <time
+                          dateTime={review.createdAt}
+                          className="hl-num shrink-0 text-xs text-ink-muted"
+                        >
                           {DateTime.fromISO(review.createdAt).toLocaleString(DateTime.DATE_MED)}
-                        </span>
+                        </time>
                       </div>
-                      <p className="mt-1 text-sm tracking-wide text-amber-500" aria-label={`${review.rating} out of 5 stars`}>
-                        {renderStars(review.rating)}
-                      </p>
                       {review.comment ? (
-                        <p className="mt-2 text-sm text-slate-700">{review.comment}</p>
+                        <p className="mt-3 pl-12 text-sm leading-relaxed text-ink-secondary">
+                          {review.comment}
+                        </p>
                       ) : null}
                     </article>
                   ))}
@@ -219,75 +320,137 @@ export function ServiceDetailPage() {
           </section>
         </div>
 
-        {/* Booking & Provider Sidebar */}
-        <aside className="space-y-6">
-          <div className="sticky top-24 space-y-6">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="flex items-baseline justify-between">
-                <div>
-                  <span className="text-xs font-medium text-slate-500 uppercase">Total price</span>
-                  <p className="text-3xl font-bold text-slate-900">
-                    {formatMinorUsd(service.priceMinor)}
-                  </p>
+        {/* Sticky Booking & Escrow Sidebar (5 cols) */}
+        <aside className="lg:col-span-5">
+          <div className="space-y-5 lg:sticky lg:top-20">
+            {/* Booking & Escrow Card */}
+            <div className="hl-card overflow-hidden">
+              <div className="p-6">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <p className="hl-eyebrow text-ink-muted">Fixed Service Total</p>
+                    <p className="hl-num mt-1 text-3xl font-bold text-ink">
+                      {formatMinorUsd(service.priceMinor)}
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-linen px-2.5 py-1.5 text-xs font-semibold text-ink-secondary">
+                    <IconClock className="h-3.5 w-3.5 text-pine" />
+                    <span className="hl-num">{formatDuration(service.durationMinutes)}</span>
+                  </span>
                 </div>
-                <span className="text-sm text-slate-600">{service.durationMinutes} min</span>
-              </div>
 
-              <div className="mt-6">
-                <Link
-                  to={`/services/${service.id}/book`}
-                  className="flex w-full items-center justify-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700"
-                >
-                  Book Now
-                </Link>
-                {user && user.role !== 'customer' ? (
-                  <p className="mt-2 text-center text-xs text-amber-700">
-                    Signed in as {user.role}. Booking checkout requires a customer account.
-                  </p>
-                ) : (
-                  <p className="mt-2 text-center text-xs text-slate-500">
-                    10-minute slot hold · Instant or manual escrow checkout
-                  </p>
-                )}
+                {/* Escrow Breakdown */}
+                <div className="mt-5 flex items-start gap-3.5 rounded-xl border border-trust-line bg-trust-soft/70 p-4">
+                  <EscrowShieldSvg className="h-11 w-11 shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-pine">HandyLink Escrow Protection</p>
+                    <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+                      100% held in escrow until job completion or 48h auto-release.
+                    </p>
+                    <div className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-semibold text-trust">
+                      <span className="inline-flex items-center gap-1">
+                        <IconCheck className="h-3 w-3" />
+                        Atomic slot hold
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <IconCheck className="h-3 w-3" />
+                        Double-entry ledger
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Primary Booking CTA */}
+                <div className="mt-5">
+                  <Link
+                    to={`/services/${service.id}/book`}
+                    className="hl-btn-primary w-full py-3 text-sm"
+                  >
+                    Check Availability &amp; Book
+                    <IconArrowRight className="h-4 w-4" />
+                  </Link>
+
+                  {user && user.role !== 'customer' ? (
+                    <p className="mt-3 rounded-xl border border-amber-line bg-amber-soft px-3 py-2 text-center text-xs font-medium text-amber-warm">
+                      Signed in as {user.role}. Booking checkout requires a customer account.
+                    </p>
+                  ) : (
+                    <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-ink-muted">
+                      <IconLock className="h-3.5 w-3.5 text-trust" />
+                      10-minute slot hold · Instant or manual escrow checkout
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
 
-            {/* Provider Card */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-              <h3 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
-                Service Provider
-              </h3>
-              <div className="mt-3 flex items-start justify-between gap-2">
-                <div>
-                  <p className="text-base font-bold text-slate-900">{service.provider.fullName}</p>
-                  <p className="text-xs text-slate-500">
-                    {service.provider.cityLabel ?? 'Verified local service area'}
+            {/* Provider Trust Card */}
+            <div className="hl-card p-6">
+              <div className="flex items-center justify-between gap-2">
+                <p className="hl-eyebrow text-ink-muted">Service Provider</p>
+                {isPro ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-pine py-0.5 pr-2.5 pl-1.5 text-[11px] font-bold text-canvas">
+                    <VerifiedProSealSvg className="h-3.5 w-3.5" />
+                    Pro
+                  </span>
+                ) : (
+                  <StatusBadge status="free" label="Standard" />
+                )}
+              </div>
+
+              <div className="mt-4 flex items-start gap-3.5">
+                <Monogram name={service.provider.fullName} size="lg" />
+                <div className="min-w-0 flex-1">
+                  <h3 className="truncate text-base font-extrabold text-ink">
+                    {service.provider.fullName}
+                  </h3>
+                  <p className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-muted">
+                    <IconPin className="h-3.5 w-3.5 shrink-0 text-copper" />
+                    <span className="truncate">
+                      {service.provider.cityLabel ?? 'Verified local service area'}
+                    </span>
                   </p>
-                </div>
-                <div className="flex flex-col items-end gap-1">
-                  {service.provider.planTier === 'pro' ? (
-                    <StatusBadge status="pro" label="Pro" />
-                  ) : (
-                    <StatusBadge status="free" label="Standard" />
-                  )}
-                  <StatusBadge
-                    status={service.provider.kycStatus}
-                    label={
-                      service.provider.kycStatus === 'approved'
-                        ? 'KYC Verified'
-                        : service.provider.kycStatus
-                    }
-                  />
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                    {isKycVerified ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-trust-line bg-trust-soft px-2.5 py-0.5 text-[11px] font-semibold text-trust">
+                        <IconCheck className="h-3 w-3" />
+                        KYC Verified
+                      </span>
+                    ) : (
+                      <StatusBadge status={service.provider.kycStatus} />
+                    )}
+                  </div>
                 </div>
               </div>
 
-              <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-sm">
-                <span className="text-slate-600">Rating</span>
-                <span className="font-semibold text-slate-900">
-                  {service.provider.reviewCount > 0
-                    ? `★ ${service.provider.avgRating.toFixed(1)} (${service.provider.reviewCount} reviews)`
-                    : 'No reviews yet'}
-                </span>
+              {/* Provider Key Metrics */}
+              <div className="mt-5 grid grid-cols-2 gap-3 border-t border-line pt-4">
+                <div className="rounded-xl border border-line bg-canvas px-3.5 py-2.5">
+                  <p className="text-[11px] font-semibold text-ink-muted">Rating</p>
+                  {hasReviews ? (
+                    <div className="mt-1 flex items-center gap-1 text-sm">
+                      <IconStar className="h-3.5 w-3.5 text-copper" />
+                      <span className="hl-num font-bold text-ink">
+                        {service.provider.avgRating.toFixed(1)}
+                      </span>
+                      <span className="hl-num text-xs text-ink-muted">
+                        ({service.provider.reviewCount})
+                      </span>
+                    </div>
+                  ) : (
+                    <p className="mt-1 text-xs font-semibold text-copper-hover">New provider</p>
+                  )}
+                </div>
+
+                <div className="rounded-xl border border-line bg-canvas px-3.5 py-2.5">
+                  <p className="text-[11px] font-semibold text-ink-muted">Session length</p>
+                  <div className="mt-1 flex items-center gap-1.5 text-sm">
+                    <IconClock className="h-3.5 w-3.5 text-pine" />
+                    <span className="hl-num font-bold text-ink">
+                      {formatDuration(service.durationMinutes)}
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
