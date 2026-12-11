@@ -8,13 +8,13 @@ import { useId, type ReactNode } from 'react';
 
 export type BrandCategory = 'cleaning' | 'plumbing' | 'electrical' | 'tutoring';
 
-const PINE = '#0F241D';
-const PINE_HOVER = '#18382D';
-const COPPER = '#C85A32';
-const COPPER_DEEP = '#8E3E20';
-const GOLD = '#D9A441';
-const TRUST = '#0D7A55';
-const ALABASTER = '#F7F5F0';
+const PINE = '#111827';
+const PINE_HOVER = '#1F2937';
+const COPPER = '#0F766E';
+const COPPER_DEEP = '#115E59';
+const GOLD = '#F59E0B';
+const TRUST = '#059669';
+const ALABASTER = '#FFFFFF';
 const MONO = "'JetBrains Mono', ui-monospace, monospace";
 const SERIF = "'Instrument Serif', Georgia, serif";
 
@@ -102,7 +102,7 @@ export function HandyLinkLogo({
           <stop offset="1" stopColor={tileTo} />
         </linearGradient>
         <linearGradient id={`${gid}-roof`} x1="9" y1="10" x2="31" y2="20" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#D9703F" />
+          <stop stopColor="#14B8A6" />
           <stop offset="1" stopColor={COPPER} />
         </linearGradient>
       </defs>

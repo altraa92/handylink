@@ -2,12 +2,6 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { EmptyIllustrationSvg } from './BrandSvg';
 
-/* ==========================================================================
-   Shared UI states — warm stone shimmer, blueprint empty states, refined
-   semantic status tints. Public names & props are a stable contract consumed
-   by booking / customer / provider / admin features.
-   ========================================================================== */
-
 export interface LoadingSkeletonProps {
   rows?: number;
   variant?: 'card' | 'list' | 'detail';
@@ -26,32 +20,25 @@ export function LoadingSkeleton({
   if (variant === 'card') {
     return (
       <div
-        className={`grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 ${className}`}
+        className={`grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ${className}`}
         role="status"
         aria-label="Loading content"
       >
         {Array.from({ length: rows }).map((_, idx) => (
-          <div
-            key={idx}
-            className="overflow-hidden rounded-2xl border border-[#E6E2DA] bg-white shadow-card"
-          >
-            <Bone className="h-44 w-full rounded-none" />
-            <div className="space-y-3 p-4">
-              <Bone className="h-4 w-3/4" />
-              <Bone className="h-3 w-full" />
-              <Bone className="h-3 w-2/3" />
-              <div className="flex items-center gap-2 pt-1">
-                <Bone className="h-7 w-7 rounded-full" />
-                <Bone className="h-3 w-28" />
+          <div key={idx} className="space-y-3">
+            <Bone className="aspect-[4/3] w-full rounded-2xl" />
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <Bone className="h-4 w-3/4" />
+                <Bone className="h-4 w-10" />
               </div>
-              <div className="flex items-center justify-between border-t border-[#EFECE5] pt-3">
-                <Bone className="h-5 w-20" />
-                <Bone className="h-7 w-16 rounded-lg" />
-              </div>
+              <Bone className="h-3.5 w-1/2" />
+              <Bone className="h-3.5 w-1/3" />
+              <Bone className="h-4 w-24 pt-1" />
             </div>
           </div>
         ))}
-        <span className="sr-only">Loading…</span>
+        <span className="sr-only">Loading...</span>
       </div>
     );
   }
@@ -59,20 +46,20 @@ export function LoadingSkeleton({
   if (variant === 'detail') {
     return (
       <div className={`space-y-6 ${className}`} role="status" aria-label="Loading details">
-        <Bone className="h-4 w-48" />
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <Bone className="h-5 w-32" />
+        <Bone className="h-8 w-1/2" />
+        <Bone className="h-[360px] w-full rounded-2xl" />
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-7">
-            <Bone className="h-80 w-full rounded-2xl" />
-            <Bone className="h-7 w-2/3" />
+            <Bone className="h-12 w-2/3" />
             <Bone className="h-4 w-full" />
             <Bone className="h-4 w-5/6" />
-            <Bone className="h-4 w-2/3" />
           </div>
           <div className="lg:col-span-5">
-            <Bone className="h-96 w-full rounded-2xl" />
+            <Bone className="h-72 w-full rounded-2xl" />
           </div>
         </div>
-        <span className="sr-only">Loading…</span>
+        <span className="sr-only">Loading...</span>
       </div>
     );
   }
@@ -82,7 +69,7 @@ export function LoadingSkeleton({
       {Array.from({ length: rows }).map((_, idx) => (
         <div
           key={idx}
-          className="flex items-center justify-between rounded-xl border border-[#E6E2DA] bg-white p-4"
+          className="flex items-center justify-between rounded-xl border border-neutral-200 bg-white p-4"
         >
           <div className="flex items-center gap-3">
             <Bone className="h-9 w-9 rounded-lg" />
@@ -94,7 +81,7 @@ export function LoadingSkeleton({
           <Bone className="h-6 w-20 rounded-full" />
         </div>
       ))}
-      <span className="sr-only">Loading…</span>
+      <span className="sr-only">Loading...</span>
     </div>
   );
 }
@@ -120,18 +107,18 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div
-      className={`hl-blueprint-light flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#D6D0C4] bg-white/70 px-6 py-10 text-center ${className}`}
+      className={`flex flex-col items-center justify-center rounded-2xl border border-dashed border-neutral-300 bg-neutral-50/60 px-6 py-12 text-center ${className}`}
     >
       {icon ? (
-        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-[#F2CDBD] bg-[#FDF1EC] text-[#C85A32]">
+        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-700">
           {icon}
         </div>
       ) : (
-        <EmptyIllustrationSvg className="mb-2 h-24 w-36" />
+        <EmptyIllustrationSvg className="mb-2 h-24 w-36 opacity-85" />
       )}
-      <h3 className="text-base font-bold text-[#171614]">{title}</h3>
+      <h3 className="text-base font-semibold text-neutral-900">{title}</h3>
       {description ? (
-        <p className="mt-1.5 max-w-md text-sm leading-relaxed text-[#57534E]">{description}</p>
+        <p className="mt-1.5 max-w-md text-sm leading-relaxed text-neutral-500">{description}</p>
       ) : null}
       {actionLabel && actionTo ? (
         <Link to={actionTo} className="hl-btn-primary mt-5">
@@ -163,11 +150,11 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className={`rounded-2xl border border-[#F3C9C3] bg-[#FDF0EE] p-5 text-[#5C1D16] ${className}`}
+      className={`rounded-2xl border border-red-200 bg-red-50/70 p-5 text-red-950 ${className}`}
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
-          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#B4372B] ring-1 ring-[#F3C9C3]">
+          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-red-600 ring-1 ring-red-200">
             <svg
               className="h-[18px] w-[18px]"
               viewBox="0 0 20 20"
@@ -184,15 +171,15 @@ export function ErrorState({
             </svg>
           </div>
           <div>
-            <h3 className="text-sm font-bold text-[#7A2219]">{title}</h3>
-            <p className="mt-0.5 text-sm text-[#8F2C21]">{message}</p>
+            <h3 className="text-sm font-semibold text-red-900">{title}</h3>
+            <p className="mt-0.5 text-sm text-red-700">{message}</p>
           </div>
         </div>
         {onRetry ? (
           <button
             type="button"
             onClick={onRetry}
-            className="inline-flex shrink-0 items-center justify-center rounded-xl border border-[#F3C9C3] bg-white px-4 py-2 text-sm font-semibold text-[#7A2219] transition hover:bg-[#FBE3DF]"
+            className="inline-flex shrink-0 items-center justify-center rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-800 transition hover:bg-red-50"
           >
             Try again
           </button>
@@ -203,19 +190,18 @@ export function ErrorState({
 }
 
 const TONE = {
-  neutral: 'bg-[#EFECE5] text-[#57534E] ring-[#E0DBD1]',
-  muted: 'bg-[#F4F2EE] text-[#78716C] ring-[#E6E2DA]',
-  amber: 'bg-[#FDF6E7] text-[#8A5A12] ring-[#F1DCAE]',
-  pine: 'bg-[#E8EEEB] text-[#0F241D] ring-[#C9D6D0]',
-  sky: 'bg-[#EAF2F6] text-[#24536B] ring-[#C6DCE7]',
-  trust: 'bg-[#EAF8F2] text-[#0A6646] ring-[#BCE6D5]',
-  danger: 'bg-[#FDF0EE] text-[#9A2F24] ring-[#F3C9C3]',
-  copper: 'bg-[#FDF1EC] text-[#AE4B27] ring-[#F2CDBD]',
-  pro: 'bg-[#0F241D] text-[#F7F5F0] ring-[#0F241D]',
+  neutral: 'bg-neutral-100 text-neutral-700 ring-neutral-200',
+  muted: 'bg-neutral-50 text-neutral-500 ring-neutral-200',
+  amber: 'bg-amber-50 text-amber-800 ring-amber-200',
+  pine: 'bg-neutral-100 text-neutral-900 ring-neutral-300',
+  sky: 'bg-sky-50 text-sky-800 ring-sky-200',
+  trust: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
+  danger: 'bg-red-50 text-red-800 ring-red-200',
+  copper: 'bg-teal-50 text-teal-800 ring-teal-200',
+  pro: 'bg-neutral-900 text-white ring-neutral-900',
 } as const;
 
 const STATUS_STYLE_MAP: Record<string, string> = {
-  // Booking statuses
   held: TONE.amber,
   payment_pending_review: TONE.amber,
   confirmed: TONE.pine,
@@ -226,41 +212,36 @@ const STATUS_STYLE_MAP: Record<string, string> = {
   disputed: TONE.danger,
   expired: TONE.muted,
   orphaned_payment: TONE.danger,
-  // Dispute statuses
   open: TONE.danger,
   under_review: TONE.amber,
   resolved: TONE.trust,
-  // KYC statuses
   unsubmitted: TONE.neutral,
   pending_review: TONE.amber,
   approved: TONE.trust,
   rejected: TONE.danger,
-  // Plan & subscription statuses
   free: TONE.neutral,
   pro: TONE.pro,
   active: TONE.trust,
   past_due: TONE.amber,
   canceled: TONE.muted,
-  // Webhook statuses
   received: TONE.neutral,
   processing: TONE.sky,
   processed: TONE.trust,
   failed: TONE.amber,
   dead_lettered: TONE.danger,
-  // Roles
   customer: TONE.neutral,
   provider: TONE.copper,
   admin: TONE.pine,
 };
 
 const DOT_STYLE_MAP: Record<string, string> = {
-  [TONE.amber]: 'bg-[#D99A2B]',
-  [TONE.pine]: 'bg-[#0F241D]',
-  [TONE.sky]: 'bg-[#3B82A6]',
-  [TONE.trust]: 'bg-[#0D7A55]',
-  [TONE.danger]: 'bg-[#B4372B]',
-  [TONE.copper]: 'bg-[#C85A32]',
-  [TONE.pro]: 'bg-[#E58A63]',
+  [TONE.amber]: 'bg-amber-500',
+  [TONE.pine]: 'bg-neutral-900',
+  [TONE.sky]: 'bg-sky-600',
+  [TONE.trust]: 'bg-emerald-600',
+  [TONE.danger]: 'bg-red-600',
+  [TONE.copper]: 'bg-teal-600',
+  [TONE.pro]: 'bg-teal-400',
 };
 
 function formatStatusLabel(status: string): string {
@@ -282,7 +263,7 @@ export function StatusBadge({ status, label, className = '' }: StatusBadgeProps)
   const dot = DOT_STYLE_MAP[style];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] leading-4 font-semibold whitespace-nowrap ring-1 ring-inset ${style} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] leading-4 font-semibold whitespace-nowrap ring-1 ring-inset ${style} ${className}`}
     >
       {dot ? <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dot}`} aria-hidden="true" /> : null}
       {label ?? formatStatusLabel(status)}
@@ -353,10 +334,10 @@ export function CountdownBanner({
     return (
       <div
         role="alert"
-        className={`flex items-center gap-3 rounded-xl border border-[#F3C9C3] bg-[#FDF0EE] px-4 py-3 text-sm font-medium text-[#7A2219] ${className}`}
+        className={`flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-900 ${className}`}
       >
         <svg
-          className="h-5 w-5 shrink-0 text-[#B4372B]"
+          className="h-5 w-5 shrink-0 text-red-600"
           viewBox="0 0 20 20"
           fill="none"
           stroke="currentColor"
@@ -381,14 +362,14 @@ export function CountdownBanner({
       aria-live="polite"
       className={`relative flex items-center justify-between gap-3 overflow-hidden rounded-xl border px-4 py-3 text-sm ${
         isUrgent
-          ? 'border-[#F2CDBD] bg-[#FDF1EC] text-[#7A3418]'
-          : 'border-[#18382D] bg-[#0F241D] text-[#F7F5F0]'
+          ? 'border-amber-300 bg-amber-50 text-amber-950'
+          : 'border-neutral-800 bg-neutral-900 text-white'
       } ${className}`}
     >
       <div className="flex items-center gap-2.5 font-semibold">
         <span
           className={`relative flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
-            isUrgent ? 'bg-white text-[#C85A32] ring-1 ring-[#F2CDBD]' : 'bg-white/10 text-[#E58A63]'
+            isUrgent ? 'bg-white text-amber-600 ring-1 ring-amber-200' : 'bg-white/10 text-teal-400'
           }`}
         >
           <svg
@@ -404,7 +385,7 @@ export function CountdownBanner({
             <path d="M6 2.5h8M6 17.5h8M6.6 2.5c0 4 6.8 4.4 6.8 7.5s-6.8 3.5-6.8 7.5M13.4 2.5c0 4-6.8 4.4-6.8 7.5s6.8 3.5 6.8 7.5" />
           </svg>
           {isUrgent ? (
-            <span className="absolute -top-0.5 -right-0.5 h-2 w-2 animate-ping rounded-full bg-[#C85A32]" />
+            <span className="absolute -top-0.5 -right-0.5 h-2 w-2 animate-ping rounded-full bg-amber-600" />
           ) : null}
         </span>
         <span>{label}</span>
@@ -413,7 +394,7 @@ export function CountdownBanner({
       <span
         aria-hidden="true"
         className={`absolute bottom-0 left-0 h-0.5 transition-[width] duration-1000 ease-linear ${
-          isUrgent ? 'bg-[#C85A32]' : 'bg-[#E58A63]'
+          isUrgent ? 'bg-amber-600' : 'bg-teal-400'
         }`}
         style={{ width: `${progress * 100}%` }}
       />

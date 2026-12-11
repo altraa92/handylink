@@ -1,40 +1,34 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { HandyLinkLogo, IconLock } from './BrandSvg';
+import { HandyLinkLogo } from './BrandSvg';
 import { Navbar } from './Navbar';
-
-const footerLink = 'text-[#57534E] transition hover:text-[#0F241D]';
 
 export function Layout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col bg-[#F7F5F0] text-[#171614]">
+    <div className="flex min-h-screen flex-col bg-white text-neutral-900">
       <Navbar />
       <main className="flex-1">{children}</main>
-      <footer className="border-t border-[#E6E2DA] bg-[#F7F5F0]">
-        <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-6 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-5">
-            <Link to="/" aria-label="HandyLink home" className="shrink-0">
-              <HandyLinkLogo size={26} withWordmark />
+      <footer className="border-t border-neutral-200 bg-neutral-50/70">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-4 py-7 text-sm text-neutral-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10">
+          <div className="flex items-center gap-2.5">
+            <HandyLinkLogo size={24} />
+            <span className="font-semibold text-neutral-900">HandyLink</span>
+            <span className="hidden text-neutral-300 sm:inline">·</span>
+            <span className="hidden text-neutral-500 sm:inline">
+              Vetted local services with upfront escrow protection
+            </span>
+          </div>
+          <nav className="flex flex-wrap items-center gap-6" aria-label="Legal navigation">
+            <Link to="/legal/terms" className="transition hover:text-neutral-900">
+              Terms
             </Link>
-            <p className="flex items-center gap-1.5 text-xs text-[#78716C]">
-              <IconLock className="h-3.5 w-3.5 text-[#0D7A55]" />
-              Every booking is paid upfront into escrow and released only when the job is done.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium">
-            <nav className="flex flex-wrap items-center gap-x-5 gap-y-2" aria-label="Legal navigation">
-              <Link to="/legal/terms" className={footerLink}>
-                Terms of Service
-              </Link>
-              <Link to="/legal/privacy" className={footerLink}>
-                Privacy Policy
-              </Link>
-              <Link to="/legal/contractor-terms" className={footerLink}>
-                Contractor Terms
-              </Link>
-            </nav>
-            <span className="hl-num text-[11px] text-[#A8A29E]">© {new Date().getFullYear()} HandyLink</span>
-          </div>
+            <Link to="/legal/privacy" className="transition hover:text-neutral-900">
+              Privacy
+            </Link>
+            <Link to="/legal/contractor-terms" className="transition hover:text-neutral-900">
+              Contractor Policy
+            </Link>
+          </nav>
         </div>
       </footer>
     </div>

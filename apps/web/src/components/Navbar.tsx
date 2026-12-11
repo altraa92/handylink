@@ -6,16 +6,16 @@ import { NotificationBell } from './NotificationBell';
 import { StatusBadge } from './States';
 
 function navLinkClass({ isActive }: { isActive: boolean }): string {
-  return `relative inline-flex h-14 items-center px-3 text-[13px] font-semibold transition-colors after:absolute after:inset-x-3 after:bottom-0 after:h-[2px] after:rounded-full after:transition-colors ${
+  return `rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${
     isActive
-      ? 'text-[#0F241D] after:bg-[#C85A32]'
-      : 'text-[#57534E] after:bg-transparent hover:text-[#171614]'
+      ? 'bg-neutral-100 text-neutral-900'
+      : 'text-neutral-600 hover:bg-neutral-100/70 hover:text-neutral-900'
   }`;
 }
 
 function mobileNavLinkClass({ isActive }: { isActive: boolean }): string {
-  return `rounded-lg px-3 py-2 text-sm font-semibold transition ${
-    isActive ? 'bg-[#EFECE5] text-[#0F241D]' : 'text-[#57534E] hover:bg-[#EFECE5]'
+  return `rounded-lg px-3 py-2 text-sm font-medium transition ${
+    isActive ? 'bg-neutral-100 text-neutral-900' : 'text-neutral-600 hover:bg-neutral-50'
   }`;
 }
 
@@ -44,7 +44,7 @@ export function Navbar() {
   ) => (
     <>
       <NavLink to="/" end className={linkClass} onClick={onNavigate}>
-        Find Services
+        Explore
       </NavLink>
       {user?.role === 'customer' ? (
         <NavLink to="/customer" className={linkClass} onClick={onNavigate}>
@@ -65,31 +65,32 @@ export function Navbar() {
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E6E2DA] bg-white/90 backdrop-blur-md supports-[backdrop-filter]:bg-white/80">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <div className="flex h-full items-center gap-6">
-          <Link to="/" className="flex items-center" aria-label="HandyLink home">
-            <HandyLinkLogo size={30} withWordmark />
+    <header className="sticky top-0 z-40 border-b border-neutral-200/90 bg-white/95 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+        <div className="flex items-center gap-6">
+          <Link to="/" className="flex items-center gap-2.5" aria-label="HandyLink home">
+            <HandyLinkLogo size={32} />
+            <span className="font-display text-[17px] font-bold tracking-tight text-neutral-900">
+              HandyLink
+            </span>
           </Link>
 
-          <span className="hidden h-5 w-px bg-[#E6E2DA] md:block" aria-hidden="true" />
-
-          <nav className="hidden h-full items-center md:flex" aria-label="Main navigation">
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
             {roleLinks(navLinkClass)}
           </nav>
         </div>
 
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2.5 md:flex">
           {isLoading ? (
-            <div className="hl-shimmer h-8 w-40 rounded-lg" />
+            <div className="hl-shimmer h-9 w-36 rounded-full" />
           ) : user ? (
             <>
               <NotificationBell />
-              <div className="flex items-center gap-2 rounded-full border border-[#E6E2DA] bg-[#F7F5F0] py-1 pr-2.5 pl-1">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0F241D] text-[10px] font-bold text-[#F7F5F0]">
+              <div className="flex items-center gap-2 rounded-full border border-neutral-200 bg-neutral-50 py-1 pr-2.5 pl-1">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-neutral-900 text-[11px] font-semibold text-white">
                   {initialsOf(user.fullName)}
                 </span>
-                <span className="max-w-32 truncate text-[13px] font-semibold text-[#171614]">
+                <span className="max-w-32 truncate text-sm font-medium text-neutral-900">
                   {user.fullName}
                 </span>
                 <StatusBadge status={user.role} />
@@ -97,7 +98,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="rounded-lg px-2.5 py-1.5 text-[13px] font-semibold text-[#57534E] transition hover:bg-[#EFECE5] hover:text-[#171614]"
+                className="rounded-full px-3.5 py-2 text-sm font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-900"
               >
                 Sign out
               </button>
@@ -106,11 +107,14 @@ export function Navbar() {
             <>
               <Link
                 to="/login"
-                className="rounded-lg px-3 py-1.5 text-[13px] font-semibold text-[#57534E] transition hover:bg-[#EFECE5] hover:text-[#171614]"
+                className="rounded-full px-4 py-2 text-sm font-medium text-neutral-700 transition hover:bg-neutral-100 hover:text-neutral-900"
               >
                 Sign in
               </Link>
-              <Link to="/register" className="hl-btn-primary px-3.5 py-1.5 text-[13px]">
+              <Link
+                to="/register"
+                className="rounded-full bg-neutral-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-neutral-800"
+              >
                 Get started
               </Link>
             </>
@@ -124,10 +128,10 @@ export function Navbar() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E6E2DA] bg-white text-[#57534E] hover:bg-[#EFECE5]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50"
           >
             <svg
-              className="h-[18px] w-[18px]"
+              className="h-5 w-5"
               viewBox="0 0 20 20"
               fill="none"
               stroke="currentColor"
@@ -135,29 +139,33 @@ export function Navbar() {
               strokeLinecap="round"
               aria-hidden="true"
             >
-              {mobileOpen ? <path d="M5 5l10 10M15 5 5 15" /> : <path d="M3 6h14M3 10h14M3 14h9" />}
+              {mobileOpen ? <path d="M5 5l10 10M15 5 5 15" /> : <path d="M3 6h14M3 10h14M3 14h10" />}
             </svg>
           </button>
         </div>
       </div>
 
       {mobileOpen ? (
-        <div className="border-t border-[#E6E2DA] bg-white px-4 py-3 md:hidden">
+        <div className="border-t border-neutral-200 bg-white px-4 py-3 md:hidden">
           <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
             {roleLinks(mobileNavLinkClass, () => setMobileOpen(false))}
           </nav>
 
-          <div className="mt-3 border-t border-[#EFECE5] pt-3">
+          <div className="mt-3 border-t border-neutral-100 pt-3">
             {user ? (
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0F241D] text-[10px] font-bold text-[#F7F5F0]">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-neutral-900 text-[11px] font-semibold text-white">
                     {initialsOf(user.fullName)}
                   </span>
-                  <span className="text-sm font-semibold text-[#171614]">{user.fullName}</span>
+                  <span className="text-sm font-medium text-neutral-900">{user.fullName}</span>
                   <StatusBadge status={user.role} />
                 </div>
-                <button type="button" onClick={handleLogout} className="hl-btn-secondary px-3 py-1.5">
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="rounded-full border border-neutral-200 px-3.5 py-1.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50"
+                >
                   Sign out
                 </button>
               </div>
@@ -166,14 +174,14 @@ export function Navbar() {
                 <Link
                   to="/login"
                   onClick={() => setMobileOpen(false)}
-                  className="hl-btn-secondary flex-1"
+                  className="flex-1 rounded-full border border-neutral-200 py-2 text-center text-sm font-medium text-neutral-800 hover:bg-neutral-50"
                 >
                   Sign in
                 </Link>
                 <Link
                   to="/register"
                   onClick={() => setMobileOpen(false)}
-                  className="hl-btn-primary flex-1"
+                  className="flex-1 rounded-full bg-neutral-900 py-2 text-center text-sm font-semibold text-white hover:bg-neutral-800"
                 >
                   Get started
                 </Link>
