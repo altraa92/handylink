@@ -211,6 +211,7 @@ async function ensureService(
     description: string;
     priceMinor: number;
     durationMinutes: number;
+    photosJson?: string[];
   },
 ): Promise<string> {
   await tx
@@ -224,7 +225,7 @@ async function ensureService(
       priceMinor: input.priceMinor,
       currency: 'USD',
       durationMinutes: input.durationMinutes,
-      photosJson: [],
+      photosJson: input.photosJson ?? [],
       isActive: true,
     })
     .onConflictDoNothing({ target: services.id });
@@ -459,7 +460,67 @@ export async function runSeed(): Promise<void> {
       plan: 'free',
     });
 
-    // 5. Services across all 4 categories (Pro: 4 active, Free: 3 active respecting cap)
+    // 5. Services across all 4 categories (16 active listings, 4 per category, real WebP photos)
+    const austinProId = await ensureUser(tx, {
+      id: '00000000-0000-4000-8000-000000000011',
+      email: 'claire.pro@handylink.local',
+      passwordHash,
+      role: 'provider',
+      fullName: 'Claire Bennett',
+      timezone: 'America/Chicago',
+      emailVerifiedAt: verifiedAt,
+    });
+    await ensureConsents(tx, austinProId, ['tos', 'privacy', 'contractor_terms', 'age_18']);
+    await tx
+      .insert(providerProfiles)
+      .values({
+        userId: austinProId,
+        bio: 'Licensed residential electrician and lighting specialist serving Austin households.',
+        cityLabel: 'Austin, TX',
+        location: sql`ST_SetSRID(ST_MakePoint(-97.7431, 30.2672), 4326)::geography`,
+        serviceRadiusKm: 30,
+        kycStatus: 'approved',
+        kycMethod: 'stripe_identity',
+        kycReviewedBy: adminId,
+        kycReviewedAt: verifiedAt,
+        cancellationPolicyJson: DEFAULT_POLICY,
+        planTier: 'pro',
+        avgRating: '4.92',
+        reviewCount: 34,
+      })
+      .onConflictDoNothing({ target: providerProfiles.userId });
+    await ensureWeeklyAvailability(tx, austinProId, [1, 2, 3, 4, 5, 6], 480, 1080);
+
+    const chicagoProId = await ensureUser(tx, {
+      id: '00000000-0000-4000-8000-000000000012',
+      email: 'david.pro@handylink.local',
+      passwordHash,
+      role: 'provider',
+      fullName: 'David Chen',
+      timezone: 'America/Chicago',
+      emailVerifiedAt: verifiedAt,
+    });
+    await ensureConsents(tx, chicagoProId, ['tos', 'privacy', 'contractor_terms', 'age_18']);
+    await tx
+      .insert(providerProfiles)
+      .values({
+        userId: chicagoProId,
+        bio: 'Master plumber and STEM tutor serving Greater Chicago households.',
+        cityLabel: 'Chicago, IL',
+        location: sql`ST_SetSRID(ST_MakePoint(-87.6298, 41.8781), 4326)::geography`,
+        serviceRadiusKm: 25,
+        kycStatus: 'approved',
+        kycMethod: 'stripe_identity',
+        kycReviewedBy: adminId,
+        kycReviewedAt: verifiedAt,
+        cancellationPolicyJson: DEFAULT_POLICY,
+        planTier: 'pro',
+        avgRating: '4.86',
+        reviewCount: 27,
+      })
+      .onConflictDoNothing({ target: providerProfiles.userId });
+    await ensureWeeklyAvailability(tx, chicagoProId, [1, 2, 3, 4, 5, 6], 480, 1080);
+
     const proCleaningId = await ensureService(tx, {
       id: SEED_IDS.services.proCleaning,
       providerId: proProviderId,
@@ -468,6 +529,7 @@ export async function runSeed(): Promise<void> {
       description: 'Top-to-bottom kitchen, bath, and living space sanitization with HEPA filtration.',
       priceMinor: 14000,
       durationMinutes: 120,
+      photosJson: ['/images/services/cleaning-deep.webp'],
     });
     const proPlumbingId = await ensureService(tx, {
       id: SEED_IDS.services.proPlumbing,
@@ -477,6 +539,7 @@ export async function runSeed(): Promise<void> {
       description: 'Leak diagnostics, shut-off valve replacement, and pressure balancing.',
       priceMinor: 18000,
       durationMinutes: 90,
+      photosJson: ['/images/services/plumbing-pipe.webp'],
     });
     await ensureService(tx, {
       id: SEED_IDS.services.proElectrical,
@@ -486,6 +549,7 @@ export async function runSeed(): Promise<void> {
       description: 'Code-compliant GFCI outlets, dimmer switches, and smart thermostat wiring.',
       priceMinor: 22000,
       durationMinutes: 120,
+      photosJson: ['/images/services/electrical-smart.webp'],
     });
     await ensureService(tx, {
       id: SEED_IDS.services.proTutoring,
@@ -495,6 +559,7 @@ export async function runSeed(): Promise<void> {
       description: 'Hands-on 1-on-1 safety walkthrough for breakers, multimeters, and basic repairs.',
       priceMinor: 9500,
       durationMinutes: 60,
+      photosJson: ['/images/services/tutoring-diy.webp'],
     });
 
     await ensureService(tx, {
@@ -505,6 +570,7 @@ export async function runSeed(): Promise<void> {
       description: 'Plant-based deep clean tailored for apartments and brownstones.',
       priceMinor: 16000,
       durationMinutes: 180,
+      photosJson: ['/images/services/cleaning-moveout.webp'],
     });
     const freePlumbingId = await ensureService(tx, {
       id: SEED_IDS.services.freePlumbing,
@@ -514,6 +580,7 @@ export async function runSeed(): Promise<void> {
       description: 'Fast mechanical snaking and P-trap seal replacement.',
       priceMinor: 12500,
       durationMinutes: 60,
+      photosJson: ['/images/services/plumbing-drain.webp'],
     });
     await ensureService(tx, {
       id: SEED_IDS.services.freeTutoring,
@@ -523,6 +590,98 @@ export async function runSeed(): Promise<void> {
       description: 'Structured problem-solving sessions for high school and college math.',
       priceMinor: 8000,
       durationMinutes: 60,
+      photosJson: ['/images/services/tutoring-math.webp'],
+    });
+
+    await ensureService(tx, {
+      id: '00000000-0000-4000-8100-000000000008',
+      providerId: proProviderId,
+      category: 'cleaning',
+      title: 'Kitchen & Appliance Detail Clean',
+      description: 'Degreasing ovens, range hoods, stone countertops, and stainless appliances.',
+      priceMinor: 12500,
+      durationMinutes: 120,
+      photosJson: ['/images/services/cleaning-kitchen.webp'],
+    });
+    await ensureService(tx, {
+      id: '00000000-0000-4000-8100-000000000009',
+      providerId: austinProId,
+      category: 'cleaning',
+      title: 'Interior Window & Glass Polish',
+      description: 'Streak-free interior window, sill, track, and glass partition cleaning.',
+      priceMinor: 9500,
+      durationMinutes: 90,
+      photosJson: ['/images/services/cleaning-window.webp'],
+    });
+    await ensureService(tx, {
+      id: '00000000-0000-4000-8100-000000000010',
+      providerId: chicagoProId,
+      category: 'plumbing',
+      title: 'Walk-In Shower Valve & Pressure Upgrade',
+      description: 'Replace thermostatic shower cartridges, fix pressure drops, and reseal fixtures.',
+      priceMinor: 18500,
+      durationMinutes: 120,
+      photosJson: ['/images/services/plumbing-shower.webp'],
+    });
+    await ensureService(tx, {
+      id: '00000000-0000-4000-8100-000000000011',
+      providerId: chicagoProId,
+      category: 'plumbing',
+      title: 'Copper Line & Water Heater Tune-Up',
+      description: 'Full sediment flush, anode rod inspection, and shutoff valve replacement.',
+      priceMinor: 16500,
+      durationMinutes: 90,
+      photosJson: ['/images/services/plumbing-heater.webp'],
+    });
+    await ensureService(tx, {
+      id: '00000000-0000-4000-8100-000000000012',
+      providerId: austinProId,
+      category: 'electrical',
+      title: 'Pendant & Recessed Lighting Install',
+      description: 'Install modern kitchen pendants, dimmable LED cans, or dining chandeliers.',
+      priceMinor: 21000,
+      durationMinutes: 150,
+      photosJson: ['/images/services/electrical-lighting.webp'],
+    });
+    await ensureService(tx, {
+      id: '00000000-0000-4000-8100-000000000013',
+      providerId: austinProId,
+      category: 'electrical',
+      title: 'Circuit Breaker Panel Safety Inspection',
+      description: 'Thermal load check, breaker labeling, GFCI/AFCI testing, and surge diagnostics.',
+      priceMinor: 15000,
+      durationMinutes: 90,
+      photosJson: ['/images/services/electrical-panel.webp'],
+    });
+    await ensureService(tx, {
+      id: '00000000-0000-4000-8100-000000000014',
+      providerId: austinProId,
+      category: 'electrical',
+      title: 'Level 2 Home EV Charger Setup',
+      description: 'Dedicated 240V wall-connector installation and load verification for EVs.',
+      priceMinor: 32000,
+      durationMinutes: 180,
+      photosJson: ['/images/services/electrical-ev.webp'],
+    });
+    await ensureService(tx, {
+      id: '00000000-0000-4000-8100-000000000015',
+      providerId: chicagoProId,
+      category: 'tutoring',
+      title: 'Python & Web Dev 1-on-1 Coaching',
+      description: 'Hands-on mentoring in Python, TypeScript, React, and algorithms.',
+      priceMinor: 9000,
+      durationMinutes: 90,
+      photosJson: ['/images/services/tutoring-coding.webp'],
+    });
+    await ensureService(tx, {
+      id: '00000000-0000-4000-8100-000000000016',
+      providerId: proProviderId,
+      category: 'tutoring',
+      title: 'Private Piano & Music Theory Lessons',
+      description: 'Structured in-home acoustic piano instruction for beginners and intermediates.',
+      priceMinor: 8000,
+      durationMinutes: 60,
+      photosJson: ['/images/services/tutoring-piano.webp'],
     });
 
     // 6. Bookings + Balanced Double-Entry Ledger
