@@ -3,14 +3,7 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../api/auth-context';
 import { ApiClientError } from '../../api/client';
-import {
-  CategoryIcon,
-  IconArrowRight,
-  IconCheck,
-  IconClock,
-  IconLock,
-  IconStar,
-} from '../../components/BrandSvg';
+import { IconArrowRight, IconCheck, IconStar } from '../../components/BrandSvg';
 import { EmptyState, ErrorState, LoadingSkeleton, StatusBadge } from '../../components/States';
 import {
   formatBookingDateTime,
@@ -47,24 +40,6 @@ const ESCROW_PROTECTED_STATUSES = new Set<BookingStatus>([
   'disputed',
 ]);
 
-function statusLeftAccent(status: BookingStatus): string {
-  switch (status) {
-    case 'confirmed':
-    case 'in_progress':
-      return 'border-l-pine';
-    case 'completed':
-      return 'border-l-trust';
-    case 'held':
-    case 'payment_pending_review':
-      return 'border-l-amber-warm';
-    case 'disputed':
-    case 'orphaned_payment':
-      return 'border-l-danger';
-    default:
-      return 'border-l-line-strong';
-  }
-}
-
 type ActiveModal =
   | { kind: 'reschedule'; booking: CustomerBookingListItemDto }
   | { kind: 'cancel'; booking: CustomerBookingListItemDto }
@@ -91,10 +66,11 @@ function readStoredDisputeIds(): Record<string, string> {
   }
 }
 
+const compactSecondaryBtn =
+  'inline-flex items-center justify-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3.5 py-2 text-xs font-medium text-neutral-700 transition hover:bg-neutral-50 hover:text-neutral-900';
 const compactDangerBtn =
-  'inline-flex items-center justify-center gap-1.5 rounded-xl border border-danger-line bg-danger-soft px-3 py-1.5 text-xs font-semibold text-danger transition hover:bg-danger-soft/75';
-const compactAmberBtn =
-  'inline-flex items-center justify-center gap-1.5 rounded-xl border border-amber-line bg-amber-soft px-3 py-1.5 text-xs font-semibold text-amber-warm transition hover:bg-amber-soft/75';
+  'inline-flex items-center justify-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3.5 py-2 text-xs font-medium text-red-600 transition hover:bg-red-50';
+const compactAmberBtn = compactSecondaryBtn;
 
 interface BookingCardProps {
   booking: CustomerBookingListItemDto;
@@ -117,69 +93,47 @@ function BookingCard({
   const showProviderZone = booking.providerTimezone !== booking.customerTimezone;
 
   return (
-    <article
-      className={`hl-card border-l-4 p-5 transition hover:border-line-strong ${statusLeftAccent(booking.status)}`}
-    >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0 space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
+    <article className="rounded-xl border border-neutral-200 bg-white p-5 transition hover:border-neutral-300">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 space-y-1.5">
+          <div className="flex items-center gap-3">
             <StatusBadge status={booking.status} />
-            <span className="hl-num rounded-md bg-linen px-2 py-0.5 text-[11px] font-bold text-ink-secondary">
-              {booking.bookingCode}
+            <span className="hl-num text-xs text-neutral-400">{booking.bookingCode}</span>
+          </div>
+
+          <h3 className="text-base font-semibold text-neutral-900">
+            <Link to={`/services/${booking.serviceId}`} className="transition hover:underline">
+              {service?.title ?? `Service Booking (${booking.bookingCode})`}
+            </Link>
+          </h3>
+
+          <p className="text-sm text-neutral-500">
+            {service ? `${service.provider.fullName} · ` : ''}
+            <span className="tabular-nums">
+              {formatBookingDateTime(booking.startsAt, booking.customerTimezone)}
             </span>
-          </div>
+          </p>
 
-          <div className="flex items-start gap-2.5">
-            {service ? (
-              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-linen/70 text-pine">
-                <CategoryIcon category={service.category} className="h-4 w-4" />
-              </span>
-            ) : null}
-            <div className="min-w-0">
-              <h3 className="text-base font-bold text-ink">
-                <Link to={`/services/${booking.serviceId}`} className="transition hover:text-copper">
-                  {service?.title ?? `Service Booking (${booking.bookingCode})`}
-                </Link>
-              </h3>
-              {service ? (
-                <p className="mt-0.5 text-xs text-ink-secondary">
-                  Provider: <span className="font-semibold text-ink">{service.provider.fullName}</span>
-                </p>
-              ) : null}
-            </div>
-          </div>
-
-          <div className="space-y-1 pt-0.5 text-xs">
-            <p className="flex items-center gap-1.5 text-ink-secondary">
-              <IconClock className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
-              <span>
-                <strong className="font-semibold text-ink">Scheduled:</strong>{' '}
-                <span className="hl-num text-[12px]">
-                  {formatBookingDateTime(booking.startsAt, booking.customerTimezone)}
-                </span>
+          {showProviderZone ? (
+            <p className="text-xs text-neutral-400">
+              Provider local:{' '}
+              <span className="tabular-nums">
+                {formatBookingDateTime(booking.startsAt, booking.providerTimezone)}
               </span>
             </p>
-            {showProviderZone ? (
-              <p className="pl-5 text-[11px] text-ink-muted">
-                Provider local:{' '}
-                <span className="hl-num">
-                  {formatBookingDateTime(booking.startsAt, booking.providerTimezone)}
-                </span>
-              </p>
-            ) : null}
-          </div>
+          ) : null}
         </div>
 
-        <div className="flex shrink-0 flex-col items-start gap-0.5 sm:items-end">
-          <span className="hl-num text-xl font-extrabold tracking-tight text-ink">
+        <div className="flex shrink-0 flex-col items-start sm:items-end">
+          <span className="hl-num text-lg font-semibold text-neutral-900">
             {formatMinorUsd(booking.priceMinor)}
           </span>
-          <span className="hl-eyebrow text-[9px] text-ink-muted">{booking.currency} Escrow</span>
+          <span className="text-xs text-neutral-400">{booking.currency} escrow</span>
         </div>
       </div>
 
       {/* Contextual Action Bar */}
-      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3.5">
+      <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-neutral-100 pt-4">
         {booking.status === 'held' ? (
           <>
             <button
@@ -437,16 +391,15 @@ export function CustomerDashboardPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-      <header className="space-y-4">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <header className="space-y-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="hl-eyebrow text-copper">Customer workspace</p>
-            <h1 className="mt-1 text-[28px] leading-tight font-extrabold tracking-[-0.03em] text-ink sm:text-[34px]">
-              Customer <span className="font-serif font-normal italic">Dashboard</span>
+            <h1 className="font-display text-2xl font-bold tracking-tight text-neutral-900 sm:text-3xl">
+              My Bookings
             </h1>
-            <p className="mt-1 text-sm text-ink-secondary">
-              Welcome back{user?.fullName ? `, ${user.fullName}` : ''}. Manage bookings, escrow
-              releases, reschedules, disputes, and reviews.
+            <p className="mt-1 text-sm text-neutral-500">
+              {user?.fullName ? `${user.fullName} · ` : ''}Manage bookings, escrow releases,
+              disputes, and reviews.
             </p>
           </div>
           <Link to="/" className="hl-btn-primary shrink-0">
@@ -454,35 +407,20 @@ export function CustomerDashboardPage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="hl-card flex items-center justify-between px-4 py-3">
-            <div>
-              <p className="hl-eyebrow text-[10px] text-ink-muted">Upcoming</p>
-              <p className="hl-num mt-0.5 text-2xl font-extrabold text-ink">{counts.upcoming}</p>
-            </div>
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-linen text-pine">
-              <IconClock className="h-4 w-4" />
-            </span>
+        <div className="grid grid-cols-3 divide-x divide-neutral-200 rounded-xl border border-neutral-200 bg-white">
+          <div className="px-4 py-3">
+            <p className="text-xs text-neutral-500">Upcoming</p>
+            <p className="hl-num mt-0.5 text-xl font-semibold text-neutral-900">{counts.upcoming}</p>
           </div>
-          <div className="hl-card flex items-center justify-between px-4 py-3">
-            <div>
-              <p className="hl-eyebrow text-[10px] text-ink-muted">Completed</p>
-              <p className="hl-num mt-0.5 text-2xl font-extrabold text-ink">{counts.completed}</p>
-            </div>
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-trust-soft text-trust">
-              <IconCheck className="h-4 w-4" />
-            </span>
+          <div className="px-4 py-3">
+            <p className="text-xs text-neutral-500">Completed</p>
+            <p className="hl-num mt-0.5 text-xl font-semibold text-neutral-900">{counts.completed}</p>
           </div>
-          <div className="hl-card flex items-center justify-between px-4 py-3">
-            <div>
-              <p className="hl-eyebrow text-[10px] text-ink-muted">Escrow protected</p>
-              <p className="hl-num mt-0.5 text-2xl font-extrabold text-trust">
-                {counts.escrowProtected}
-              </p>
-            </div>
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-trust-soft text-trust">
-              <IconLock className="h-4 w-4" />
-            </span>
+          <div className="px-4 py-3">
+            <p className="text-xs text-neutral-500">In Escrow</p>
+            <p className="hl-num mt-0.5 text-xl font-semibold text-neutral-900">
+              {counts.escrowProtected}
+            </p>
           </div>
         </div>
       </header>
@@ -525,7 +463,7 @@ export function CustomerDashboardPage() {
       {/* Bookings Tabs & List */}
       <section aria-label="My Bookings" className="space-y-4">
         <div
-          className="inline-flex max-w-full flex-wrap gap-1 rounded-xl bg-linen p-1"
+          className="hl-no-scrollbar flex gap-6 overflow-x-auto border-b border-neutral-200"
           role="tablist"
         >
           {tabs.map((tab) => {
@@ -537,20 +475,13 @@ export function CustomerDashboardPage() {
                 role="tab"
                 aria-selected={selected}
                 onClick={() => setActiveTab(tab.key)}
-                className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
+                className={`shrink-0 border-b-2 pb-3 text-sm font-medium whitespace-nowrap transition ${
                   selected
-                    ? 'bg-surface text-ink shadow-card'
-                    : 'text-ink-secondary hover:text-ink'
+                    ? 'border-neutral-900 text-neutral-900'
+                    : 'border-transparent text-neutral-500 hover:border-neutral-300 hover:text-neutral-900'
                 }`}
               >
-                <span>{tab.label}</span>
-                <span
-                  className={`hl-num rounded-full px-2 py-0.5 text-[11px] ${
-                    selected ? 'bg-pine text-white' : 'bg-linen-deep text-ink-muted'
-                  }`}
-                >
-                  {tab.count}
-                </span>
+                {tab.label} <span className="text-neutral-400">({tab.count})</span>
               </button>
             );
           })}
@@ -595,17 +526,15 @@ export function CustomerDashboardPage() {
       </section>
 
       {/* Privacy & Account Erasure */}
-      <section className="hl-card border-danger-line bg-danger-soft/50 p-5 sm:p-6">
+      <section className="rounded-xl border border-neutral-200 bg-white p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="hl-eyebrow text-danger">Data &amp; privacy</p>
-            <h2 className="mt-1 text-base font-bold text-ink">
-              Privacy &amp; Account Erasure
+            <h2 className="text-base font-semibold text-neutral-900">
+              Account Privacy &amp; Erasure
             </h2>
-            <p className="mt-1 max-w-2xl text-xs leading-5 text-ink-secondary sm:text-sm">
-              Permanently anonymize your personal profile (name, email, phone, and login
-              credentials) while preserving legally required financial ledger references. This
-              action cannot be undone and signs you out immediately.
+            <p className="mt-1 max-w-2xl text-sm leading-relaxed text-neutral-500">
+              Permanently anonymize your profile (name, email, phone, and login credentials) while
+              preserving required financial ledger records. This cannot be undone.
             </p>
           </div>
           {!showEraseConfirm ? (
@@ -615,7 +544,7 @@ export function CustomerDashboardPage() {
                 setShowEraseConfirm(true);
                 setEraseError(null);
               }}
-              className="shrink-0 rounded-xl border border-danger-line bg-surface px-4 py-2.5 text-xs font-bold text-danger shadow-card transition hover:bg-danger-soft sm:text-sm"
+              className="shrink-0 rounded-lg border border-neutral-200 bg-white px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50"
             >
               Erase &amp; Anonymize My Account
             </button>

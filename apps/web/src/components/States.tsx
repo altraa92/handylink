@@ -189,59 +189,37 @@ export function ErrorState({
   );
 }
 
-const TONE = {
-  neutral: 'bg-neutral-100 text-neutral-700 ring-neutral-200',
-  muted: 'bg-neutral-50 text-neutral-500 ring-neutral-200',
-  amber: 'bg-amber-50 text-amber-800 ring-amber-200',
-  pine: 'bg-neutral-100 text-neutral-900 ring-neutral-300',
-  sky: 'bg-sky-50 text-sky-800 ring-sky-200',
-  trust: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
-  danger: 'bg-red-50 text-red-800 ring-red-200',
-  copper: 'bg-teal-50 text-teal-800 ring-teal-200',
-  pro: 'bg-neutral-900 text-white ring-neutral-900',
-} as const;
-
-const STATUS_STYLE_MAP: Record<string, string> = {
-  held: TONE.amber,
-  payment_pending_review: TONE.amber,
-  confirmed: TONE.pine,
-  in_progress: TONE.sky,
-  completed: TONE.trust,
-  canceled_by_customer: TONE.neutral,
-  canceled_by_provider: TONE.neutral,
-  disputed: TONE.danger,
-  expired: TONE.muted,
-  orphaned_payment: TONE.danger,
-  open: TONE.danger,
-  under_review: TONE.amber,
-  resolved: TONE.trust,
-  unsubmitted: TONE.neutral,
-  pending_review: TONE.amber,
-  approved: TONE.trust,
-  rejected: TONE.danger,
-  free: TONE.neutral,
-  pro: TONE.pro,
-  active: TONE.trust,
-  past_due: TONE.amber,
-  canceled: TONE.muted,
-  received: TONE.neutral,
-  processing: TONE.sky,
-  processed: TONE.trust,
-  failed: TONE.amber,
-  dead_lettered: TONE.danger,
-  customer: TONE.neutral,
-  provider: TONE.copper,
-  admin: TONE.pine,
-};
-
-const DOT_STYLE_MAP: Record<string, string> = {
-  [TONE.amber]: 'bg-amber-500',
-  [TONE.pine]: 'bg-neutral-900',
-  [TONE.sky]: 'bg-sky-600',
-  [TONE.trust]: 'bg-emerald-600',
-  [TONE.danger]: 'bg-red-600',
-  [TONE.copper]: 'bg-teal-600',
-  [TONE.pro]: 'bg-teal-400',
+const DOT_COLOR_MAP: Record<string, string> = {
+  held: 'bg-amber-500',
+  payment_pending_review: 'bg-amber-500',
+  confirmed: 'bg-neutral-900',
+  in_progress: 'bg-teal-600',
+  completed: 'bg-emerald-600',
+  canceled_by_customer: 'bg-neutral-400',
+  canceled_by_provider: 'bg-neutral-400',
+  disputed: 'bg-red-600',
+  expired: 'bg-neutral-300',
+  orphaned_payment: 'bg-red-600',
+  open: 'bg-red-600',
+  under_review: 'bg-amber-500',
+  resolved: 'bg-emerald-600',
+  unsubmitted: 'bg-neutral-400',
+  pending_review: 'bg-amber-500',
+  approved: 'bg-emerald-600',
+  rejected: 'bg-red-600',
+  free: 'bg-neutral-400',
+  pro: 'bg-teal-600',
+  active: 'bg-emerald-600',
+  past_due: 'bg-amber-500',
+  canceled: 'bg-neutral-400',
+  received: 'bg-neutral-400',
+  processing: 'bg-teal-600',
+  processed: 'bg-emerald-600',
+  failed: 'bg-amber-500',
+  dead_lettered: 'bg-red-600',
+  customer: 'bg-neutral-400',
+  provider: 'bg-teal-600',
+  admin: 'bg-neutral-900',
 };
 
 function formatStatusLabel(status: string): string {
@@ -259,13 +237,12 @@ export interface StatusBadgeProps {
 
 export function StatusBadge({ status, label, className = '' }: StatusBadgeProps) {
   const normalized = status.toLowerCase();
-  const style = STATUS_STYLE_MAP[normalized] ?? TONE.neutral;
-  const dot = DOT_STYLE_MAP[style];
+  const dot = DOT_COLOR_MAP[normalized] ?? 'bg-neutral-400';
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] leading-4 font-semibold whitespace-nowrap ring-1 ring-inset ${style} ${className}`}
+      className={`inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap text-neutral-700 ${className}`}
     >
-      {dot ? <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dot}`} aria-hidden="true" /> : null}
+      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
       {label ?? formatStatusLabel(status)}
     </span>
   );

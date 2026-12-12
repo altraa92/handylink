@@ -1,6 +1,5 @@
 import { formatMinorUsd, MAX_ACTIVE_SERVICES_BY_PLAN } from '@handylink/shared';
 import { useState, type ReactNode } from 'react';
-import { VerifiedProSealSvg } from '../../components/BrandSvg';
 import { StatusBadge } from '../../components/States';
 import { describeError, useProviderDashboard, useProviderPayouts } from './api';
 import { BookingsTab } from './BookingsTab';
@@ -32,10 +31,10 @@ function KpiCell({
   footnote?: string;
 }) {
   return (
-    <div className="bg-surface px-4 py-3.5">
-      <p className="hl-eyebrow text-ink-muted">{label}</p>
-      <div className="mt-2 flex min-h-6 items-center">{children}</div>
-      {footnote ? <p className="mt-1.5 text-[11px] text-ink-muted">{footnote}</p> : null}
+    <div className="bg-white px-4 py-3.5">
+      <p className="text-xs text-neutral-500">{label}</p>
+      <div className="mt-1.5 flex min-h-6 items-center">{children}</div>
+      {footnote ? <p className="mt-1 text-[11px] text-neutral-400">{footnote}</p> : null}
     </div>
   );
 }
@@ -44,7 +43,6 @@ function KpiCell({
 export function ProviderDashboardPage() {
   const [activeTab, setActiveTab] = useState<TabId>('onboarding');
 
-  // Kept warm for the executive status strip; each tab still owns its own view state.
   const dashboard = useProviderDashboard();
   const payouts = useProviderPayouts();
   const profile = dashboard.data?.profile;
@@ -56,49 +54,33 @@ export function ProviderDashboardPage() {
   const isNegativeBalance = payouts.data?.isNegativeBalance === true;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-8">
       <header className="mb-5">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="hl-eyebrow flex items-center gap-2 text-copper">
-              <span aria-hidden="true" className="h-px w-5 bg-copper" />
-              Provider workspace
-            </p>
-            <h1 className="mt-1.5 font-serif text-3xl leading-none text-ink sm:text-[34px]">
-              Provider Studio
-            </h1>
-            <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-ink-secondary">
-              Verification, listings, availability, bookings and payouts: all in one place.
-            </p>
-          </div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-trust-line bg-trust-soft px-3 py-1.5 text-[11px] font-semibold text-trust">
-            <span className="h-1.5 w-1.5 rounded-full bg-trust" aria-hidden="true" />
-            Studio live
-          </span>
-        </div>
+        <h1 className="font-display text-2xl font-bold tracking-tight text-neutral-900 sm:text-3xl">
+          Provider Studio
+        </h1>
+        <p className="mt-1 text-sm text-neutral-500">
+          Manage verification, service listings, weekly availability, bookings, and payouts.
+        </p>
       </header>
 
-      <div className="hl-card mb-5 grid grid-cols-2 gap-px overflow-hidden bg-line lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-neutral-200 bg-neutral-200 lg:grid-cols-4">
         <KpiCell label="Verification" footnote="KYC status">
           {profile ? (
             <StatusBadge status={profile.kycStatus} />
           ) : (
-            <span className="hl-num text-sm text-ink-muted" title={describeError(dashboard.error)}>
+            <span className="hl-num text-sm text-neutral-400" title={describeError(dashboard.error)}>
               -
             </span>
           )}
         </KpiCell>
 
-        <KpiCell label="Active plan" footnote={isPro ? '5% platform fee · 25 listings' : '10% fee · 3 listings'}>
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ring-inset ${
-              isPro
-                ? 'border border-copper-line bg-pine text-surface ring-pine'
-                : 'bg-linen text-ink-secondary ring-line'
-            }`}
-          >
-            {isPro ? <VerifiedProSealSvg className="h-3.5 w-3.5" /> : null}
-            {isPro ? 'Verified Pro' : 'Free'}
+        <KpiCell
+          label="Active plan"
+          footnote={isPro ? '5% platform fee · 25 listings' : '10% fee · 3 listings'}
+        >
+          <span className="text-sm font-semibold text-neutral-900">
+            {isPro ? 'Pro' : 'Free'}
           </span>
         </KpiCell>
 
@@ -110,7 +92,7 @@ export function ProviderDashboardPage() {
 
         <KpiCell label="Payable balance" footnote="Net of fees and dispute offsets">
           <span
-            className={`hl-num text-lg font-semibold ${isNegativeBalance ? 'text-danger' : 'text-ink'}`}
+            className={`hl-num text-lg font-semibold ${isNegativeBalance ? 'text-red-600' : 'text-neutral-900'}`}
             title={describeError(payouts.error)}
           >
             {payouts.data ? formatMinorUsd(payableBalanceMinor) : '-'}
@@ -121,7 +103,7 @@ export function ProviderDashboardPage() {
       <nav
         role="tablist"
         aria-label="Provider dashboard sections"
-        className="hl-no-scrollbar mb-4 flex gap-1 overflow-x-auto rounded-xl border border-line bg-linen p-1"
+        className="hl-no-scrollbar mb-6 flex gap-6 overflow-x-auto border-b border-neutral-200"
       >
         {TABS.map((tab) => {
           const selected = activeTab === tab.id;
@@ -133,15 +115,12 @@ export function ProviderDashboardPage() {
               aria-selected={selected}
               aria-controls={`provider-panel-${tab.id}`}
               onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-[13px] font-semibold transition ${
+              className={`shrink-0 border-b-2 pb-3 text-sm font-medium whitespace-nowrap transition ${
                 selected
-                  ? 'bg-surface text-ink shadow-card'
-                  : 'text-ink-secondary hover:bg-surface/70 hover:text-ink'
+                  ? 'border-neutral-900 text-neutral-900'
+                  : 'border-transparent text-neutral-500 hover:border-neutral-300 hover:text-neutral-900'
               }`}
             >
-              {selected ? (
-                <span className="h-1.5 w-1.5 rounded-full bg-copper" aria-hidden="true" />
-              ) : null}
               {tab.label}
             </button>
           );
