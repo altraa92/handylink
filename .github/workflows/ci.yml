@@ -88,14 +88,14 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Build shared contracts
+        run: pnpm --filter @handylink/shared build
+
       - name: Lint
         run: pnpm lint
 
       - name: Typecheck
         run: pnpm typecheck
-
-      - name: Build shared contracts
-        run: pnpm --filter @handylink/shared build
 
       - name: Run database migrations
         run: pnpm db:migrate
