@@ -1,6 +1,7 @@
 import { formatMinorUsd } from '@handylink/shared';
 import { useState } from 'react';
 import { apiDownloadText } from '../../api/client';
+import { IconLock } from '../../components/BrandSvg';
 import { StatusBadge } from '../../components/States';
 import { describeError, formatUtcTimestamp, useProviderPayouts } from './api';
 import { TabStateView, SectionCard, secondaryButtonClass, type Feedback, FeedbackNotice } from './ui';
@@ -38,7 +39,7 @@ export function EarningsTab() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <FeedbackNotice feedback={feedback} />
 
       <TabStateView
@@ -68,12 +69,25 @@ export function EarningsTab() {
                 </button>
               }
             >
-              <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-5">
-                <p className="text-sm font-medium text-indigo-900">Available to withdraw</p>
-                <p className="mt-1 text-3xl font-bold tabular-nums text-slate-900">
+              <div className="hl-blueprint-dark relative overflow-hidden rounded-2xl p-6 text-surface">
+                <span
+                  aria-hidden="true"
+                  className="absolute right-5 top-5 h-12 w-0.5 rounded-full bg-copper"
+                />
+                <p className="hl-eyebrow flex items-center gap-2 text-surface/60">
+                  <IconLock className="h-3.5 w-3.5" />
+                  Available to withdraw
+                </p>
+                <p
+                  className={`hl-num mt-2 text-3xl font-semibold ${
+                    payoutsQuery.data.isNegativeBalance === true
+                      ? 'text-[#F3C9C3]'
+                      : 'text-surface'
+                  }`}
+                >
                   {formatMinorUsd(payoutsQuery.data.payableBalanceMinor)}
                 </p>
-                <p className="mt-1 text-xs text-indigo-800">
+                <p className="mt-2 text-xs text-surface/60">
                   Currency: {payoutsQuery.data.currency} · Payouts are disbursed by HandyLink admins.
                 </p>
               </div>
@@ -81,19 +95,19 @@ export function EarningsTab() {
               {payoutsQuery.data.isNegativeBalance === true ? (
                 <div
                   role="alert"
-                  className="mt-4 rounded-xl border-2 border-rose-300 bg-rose-50 p-5 text-rose-950"
+                  className="mt-4 rounded-2xl border-2 border-danger-line bg-danger-soft p-5 text-danger"
                 >
                   <div className="flex items-start gap-3">
-                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rose-200 font-bold text-rose-800">
+                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-danger text-[15px] font-bold text-surface">
                       !
                     </span>
                     <div>
                       <h3 className="text-sm font-bold">Negative Balance Notice</h3>
-                      <p className="mt-1 text-sm">
-                        Your payable balance is below zero, most likely due to a dispute clawback after
-                        an escrow release. Future earnings will be automatically offset to cover this
-                        deficit <strong>before the next payout</strong> is disbursed. You will not receive
-                        a payout until the balance is positive again.
+                      <p className="mt-1 text-[13px] leading-relaxed">
+                        Your payable balance is below zero, most likely due to a dispute clawback
+                        after an escrow release. Future earnings will be automatically offset to
+                        cover this deficit <strong>before the next payout</strong> is disbursed. You
+                        will not receive a payout until the balance is positive again.
                       </p>
                     </div>
                   </div>
@@ -103,33 +117,37 @@ export function EarningsTab() {
 
             <SectionCard title="Payout history" description="All disbursements processed for your account.">
               {payouts.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center text-sm text-slate-600">
+                <p className="rounded-xl border border-dashed border-line bg-linen/40 px-4 py-8 text-center text-[13px] text-ink-muted">
                   No payouts have been processed yet.
                 </p>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[640px] text-left text-sm">
+                  <table className="w-full min-w-[640px] text-left text-[13px]">
                     <thead>
-                      <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
-                        <th className="py-2 pr-4 font-semibold">Date</th>
-                        <th className="py-2 pr-4 font-semibold">Amount</th>
-                        <th className="py-2 pr-4 font-semibold">Status</th>
-                        <th className="py-2 pr-4 font-semibold">Rail</th>
-                        <th className="py-2 pr-4 font-semibold">Paid at</th>
+                      <tr className="border-b border-line bg-linen/60 text-[11px] uppercase tracking-wider text-ink-muted">
+                        <th className="py-2 pr-4 font-bold">Date</th>
+                        <th className="py-2 pr-4 font-bold">Amount</th>
+                        <th className="py-2 pr-4 font-bold">Status</th>
+                        <th className="py-2 pr-4 font-bold">Rail</th>
+                        <th className="py-2 pr-4 font-bold">Paid at</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-line">
                       {payouts.map((payout) => (
-                        <tr key={payout.id} className="text-slate-700">
-                          <td className="py-3 pr-4">{formatUtcTimestamp(payout.createdAt)}</td>
-                          <td className="py-3 pr-4 font-medium">
+                        <tr key={payout.id} className="transition hover:bg-linen/40">
+                          <td className="hl-num py-3 pr-4 text-ink-secondary">
+                            {formatUtcTimestamp(payout.createdAt)}
+                          </td>
+                          <td className="hl-num py-3 pr-4 font-semibold text-ink">
                             {formatMinorUsd(payout.amountMinor)}
                           </td>
                           <td className="py-3 pr-4">
                             <StatusBadge status={payout.status} />
                           </td>
-                          <td className="py-3 pr-4">{payout.paymentProvider}</td>
-                          <td className="py-3 pr-4">{formatUtcTimestamp(payout.paidAt)}</td>
+                          <td className="py-3 pr-4 text-ink-secondary">{payout.paymentProvider}</td>
+                          <td className="hl-num py-3 pr-4 text-ink-secondary">
+                            {formatUtcTimestamp(payout.paidAt)}
+                          </td>
                         </tr>
                       ))}
                     </tbody>

@@ -1,34 +1,39 @@
-import { formatMinorUsd, type ServiceCategory } from '@handylink/shared';
-import { DateTime } from 'luxon';
+import { formatMinorUsd } from '@handylink/shared';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { useAuth } from '../../api/auth-context';
 import { useServiceDetail, useServiceReviews } from './api';
-import { EmptyState, ErrorState, LoadingSkeleton, StatusBadge } from '../../components/States';
+import { CATEGORY_LABELS, formatDuration, Monogram, resolveServicePhoto } from './catalog';
+import { useAuth } from '../../api/auth-context';
+import {
+  CategoryIcon,
+  CategoryIllustration,
+  EscrowShieldSvg,
+  IconArrowLeft,
+  IconArrowRight,
+  IconCheck,
+  IconClock,
+  IconPin,
+  IconStar,
+} from '../../components/BrandSvg';
+import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/States';
 
-const CATEGORY_LABELS: Record<ServiceCategory, string> = {
-  cleaning: 'Cleaning',
-  plumbing: 'Plumbing',
-  electrical: 'Electrical',
-  tutoring: 'Tutoring',
-};
-
-function renderStars(rating: number): string {
-  const clamped = Math.max(0, Math.min(5, Math.round(rating)));
-  return '★'.repeat(clamped) + '☆'.repeat(5 - clamped);
+function formatReviewDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 export function ServiceDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
-  const [selectedPhotoIdx, setSelectedPhotoIdx] = useState(0);
-
   const detailQuery = useServiceDetail(id);
   const reviewsQuery = useServiceReviews(id);
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
+  const [imgFailed, setImgFailed] = useState(false);
 
-  if (detailQuery.isLoading) {
+  if (detailQuery.isPending) {
     return (
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
         <LoadingSkeleton variant="detail" />
       </div>
     );
@@ -36,260 +41,291 @@ export function ServiceDetailPage() {
 
   if (detailQuery.isError || !detailQuery.data?.service) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
         <ErrorState
-          title="Service not available"
-          message={
-            detailQuery.error?.message ?? 'This service listing could not be found or is inactive.'
-          }
-          onRetry={() => void detailQuery.refetch()}
+          title="Service not found"
+          message={detailQuery.error?.message ?? 'This service may have been removed or deactivated.'}
+          onRetry={() => {
+            void detailQuery.refetch();
+          }}
         />
-        <div className="mt-6">
-          <Link to="/" className="text-sm font-semibold text-indigo-600 hover:underline">
-            ← Back to all services
-          </Link>
-        </div>
+        <Link
+          to="/"
+          className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-neutral-600 hover:text-neutral-900"
+        >
+          <IconArrowLeft className="h-4 w-4" />
+          Back to all services
+        </Link>
       </div>
     );
   }
 
   const service = detailQuery.data.service;
   const reviews = reviewsQuery.data?.reviews ?? [];
-  const photos = service.photos;
-  const activePhoto = photos[selectedPhotoIdx] ?? photos[0] ?? null;
+  const isPro = service.provider.planTier === 'pro';
+  const isCustomer = !user || user.role === 'customer';
+  const photos =
+    service.photos.length > 0
+      ? service.photos
+      : [resolveServicePhoto([], service.category, service.title)];
+  const currentPhoto = photos[Math.min(activePhotoIndex, photos.length - 1)];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-      <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-sm text-slate-500">
-        <Link to="/" className="hover:text-indigo-600">
-          Services
+    <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
+      {/* Breadcrumb & Title Header */}
+      <div className="mb-5">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-500 transition hover:text-neutral-900"
+        >
+          <IconArrowLeft className="h-4 w-4" />
+          All services
         </Link>
-        <span>/</span>
-        <Link to={`/?category=${service.category}`} className="hover:text-indigo-600">
-          {CATEGORY_LABELS[service.category]}
-        </Link>
-        <span>/</span>
-        <span className="truncate font-medium text-slate-800">{service.title}</span>
-      </nav>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-        {/* Main Content */}
-        <div className="space-y-8 lg:col-span-2">
-          {/* Photos */}
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-            <div className="relative aspect-[16/9] w-full bg-slate-100">
-              {activePhoto ? (
-                <img
-                  src={activePhoto}
-                  alt={service.title}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-indigo-50 to-slate-100 text-indigo-500">
-                  <span className="text-sm font-semibold tracking-wider uppercase">
-                    {CATEGORY_LABELS[service.category]} Service
-                  </span>
-                </div>
-              )}
-            </div>
-            {photos.length > 1 ? (
-              <div className="flex gap-2 overflow-x-auto border-t border-slate-100 p-3">
-                {photos.map((photoUrl, idx) => (
-                  <button
-                    key={photoUrl + idx}
-                    type="button"
-                    onClick={() => setSelectedPhotoIdx(idx)}
-                    className={`h-16 w-24 shrink-0 overflow-hidden rounded-lg border-2 transition ${
-                      idx === selectedPhotoIdx ? 'border-indigo-600' : 'border-transparent opacity-75 hover:opacity-100'
-                    }`}
-                  >
-                    <img
-                      src={photoUrl}
-                      alt={`${service.title} thumbnail ${idx + 1}`}
-                      className="h-full w-full object-cover"
-                    />
-                  </button>
-                ))}
-              </div>
-            ) : null}
-          </div>
-
-          {/* Service Info */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
-                {CATEGORY_LABELS[service.category]}
-              </span>
-              {service.provider.planTier === 'pro' ? (
-                <span className="rounded-full bg-indigo-600 px-3 py-1 text-xs font-bold text-white">
-                  Pro Provider
-                </span>
-              ) : null}
-              <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
-                {service.durationMinutes} minutes
-              </span>
-            </div>
-
-            <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+        <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h1 className="font-display text-2xl font-bold tracking-tight text-neutral-900 sm:text-3xl">
               {service.title}
             </h1>
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-neutral-600">
+              <span className="inline-flex items-center gap-1 font-medium text-neutral-900">
+                <IconStar className="h-4 w-4 text-neutral-900" />
+                {service.provider.reviewCount > 0
+                  ? `${service.provider.avgRating.toFixed(1)} (${service.provider.reviewCount} ${service.provider.reviewCount === 1 ? 'review' : 'reviews'})`
+                  : 'New listing'}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CategoryIcon category={service.category} className="h-4 w-4 text-neutral-500" />
+                {CATEGORY_LABELS[service.category]}
+              </span>
+              {service.provider.cityLabel ? (
+                <span className="inline-flex items-center gap-1">
+                  <IconPin className="h-4 w-4 text-neutral-400" />
+                  {service.provider.cityLabel}
+                </span>
+              ) : null}
+              {isPro ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-800">
+                  <span className="h-1.5 w-1.5 rounded-full bg-teal-600" />
+                  Verified Pro
+                </span>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      </div>
 
-            <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-slate-700 sm:text-base">
-              {service.description ?? 'No detailed description provided.'}
+      {/* Hero Photo Showcase */}
+      <div className="overflow-hidden rounded-2xl bg-neutral-100">
+        {!imgFailed ? (
+          <img
+            src={currentPhoto}
+            alt={service.title}
+            onError={() => setImgFailed(true)}
+            className="h-[280px] w-full object-cover sm:h-[400px]"
+          />
+        ) : (
+          <div className="h-[280px] w-full sm:h-[400px]">
+            <CategoryIllustration category={service.category} />
+          </div>
+        )}
+      </div>
+
+      {photos.length > 1 ? (
+        <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+          {photos.map((photo, idx) => (
+            <button
+              key={photo}
+              type="button"
+              onClick={() => {
+                setActivePhotoIndex(idx);
+                setImgFailed(false);
+              }}
+              className={`h-16 w-24 shrink-0 overflow-hidden rounded-lg border-2 transition ${
+                idx === activePhotoIndex
+                  ? 'border-neutral-900'
+                  : 'border-transparent opacity-70 hover:opacity-100'
+              }`}
+            >
+              <img src={photo} alt="" className="h-full w-full object-cover" />
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {/* Main 2-Column Content + Sticky Reservation Card */}
+      <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
+        <div className="space-y-8 lg:col-span-7">
+          {/* Provider Summary */}
+          <div className="flex items-center justify-between border-b border-neutral-200 pb-6">
+            <div className="flex items-center gap-3.5">
+              <Monogram name={service.provider.fullName} size="lg" />
+              <div>
+                <p className="text-base font-semibold text-neutral-900">
+                  Provided by {service.provider.fullName}
+                </p>
+                <p className="text-sm text-neutral-500">
+                  KYC Approved · {service.provider.cityLabel ?? 'Local service area'}
+                </p>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+              <IconCheck className="h-3.5 w-3.5" />
+              ID Verified
+            </span>
+          </div>
+
+          {/* Description */}
+          <div className="border-b border-neutral-200 pb-6">
+            <h2 className="text-lg font-semibold text-neutral-900">About this service</h2>
+            <p className="mt-3 text-[15px] leading-relaxed text-neutral-600">
+              {service.description ??
+                'Professional local service delivered by a vetted independent HandyLink provider with transparent upfront pricing and escrow protection.'}
             </p>
+          </div>
 
-            {/* Cancellation Policy Summary */}
-            <div className="mt-8 rounded-xl border border-slate-200 bg-slate-50 p-5">
-              <h2 className="text-sm font-semibold text-slate-900">
-                Escrow &amp; Cancellation Policy Summary
-              </h2>
-              <ul className="mt-2.5 space-y-1.5 text-xs text-slate-600 sm:text-sm">
-                <li>
-                  • <strong>100% Upfront Escrow:</strong> Your payment is held safely by HandyLink
-                  until job completion (or 48h auto-release).
-                </li>
-                <li>
-                  • <strong>Standard Cancellation Windows:</strong> Full refund when canceled at
-                  least 48 hours before start; 50% refund between 24–48 hours; non-refundable
-                  within 24 hours.
-                </li>
-                <li>
-                  • Exact cancellation rules from the provider are snapshotted onto your booking at
-                  checkout.
-                </li>
-              </ul>
+          {/* Escrow Protection */}
+          <div className="border-b border-neutral-200 pb-6">
+            <div className="flex items-start gap-4">
+              <EscrowShieldSvg className="h-10 w-10 shrink-0" />
+              <div>
+                <h2 className="text-base font-semibold text-neutral-900">
+                  Protected by HandyLink Escrow
+                </h2>
+                <ul className="mt-2.5 space-y-2 text-sm text-neutral-600">
+                  <li className="flex items-center gap-2">
+                    <IconCheck className="h-4 w-4 shrink-0 text-emerald-600" />
+                    100% of your payment stays locked in escrow until you confirm completion.
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <IconCheck className="h-4 w-4 shrink-0 text-emerald-600" />
+                    10-minute checkout hold prevents double-booking while you pay.
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <IconCheck className="h-4 w-4 shrink-0 text-emerald-600" />
+                    Full refund if the provider cancels, plus built-in dispute resolution.
+                  </li>
+                </ul>
+              </div>
             </div>
           </div>
 
-          {/* Verified Customer Reviews */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
+          {/* Verified Reviews */}
+          <div>
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-slate-900">
-                Verified Customer Reviews ({reviews.length})
+              <h2 className="text-lg font-semibold text-neutral-900">
+                Verified customer reviews
               </h2>
-              {service.provider.reviewCount > 0 ? (
-                <div className="flex items-center gap-1.5 text-sm font-semibold text-amber-700">
-                  <span>★</span>
-                  <span>{service.provider.avgRating.toFixed(1)} average</span>
-                </div>
-              ) : null}
+              <span className="text-sm text-neutral-500">
+                {reviews.length} {reviews.length === 1 ? 'review' : 'reviews'}
+              </span>
             </div>
 
-            <div className="mt-5">
-              {reviewsQuery.isLoading ? (
-                <LoadingSkeleton rows={3} />
+            <div className="mt-4">
+              {reviewsQuery.isPending ? (
+                <LoadingSkeleton rows={2} />
               ) : reviewsQuery.isError ? (
                 <ErrorState
-                  message="Unable to load customer reviews."
-                  onRetry={() => void reviewsQuery.refetch()}
+                  message={reviewsQuery.error.message}
+                  onRetry={() => {
+                    void reviewsQuery.refetch();
+                  }}
                 />
               ) : reviews.length === 0 ? (
                 <EmptyState
                   title="No reviews yet"
-                  description="Be the first verified customer to book and review this service."
+                  description="Reviews can only be submitted by customers with a completed booking."
                 />
               ) : (
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-neutral-200">
                   {reviews.map((review) => (
-                    <article key={review.id} className="py-4 first:pt-0 last:pb-0">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
+                    <article key={review.id} className="py-5 first:pt-2">
+                      <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2.5">
-                          <span className="text-sm font-semibold text-slate-900">
-                            {review.reviewerName}
-                          </span>
-                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
-                            Verified Booking
-                          </span>
+                          <Monogram name={review.reviewerName} size="sm" />
+                          <div>
+                            <p className="text-sm font-semibold text-neutral-900">
+                              {review.reviewerName}
+                            </p>
+                            <p className="text-xs text-neutral-500">
+                              {formatReviewDate(review.createdAt)}
+                            </p>
+                          </div>
                         </div>
-                        <span className="text-xs text-slate-500">
-                          {DateTime.fromISO(review.createdAt).toLocaleString(DateTime.DATE_MED)}
-                        </span>
+                        <div className="flex items-center gap-0.5 text-neutral-900">
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <IconStar
+                              key={i}
+                              filled={i < review.rating}
+                              className={`h-3.5 w-3.5 ${i < review.rating ? 'text-neutral-900' : 'text-neutral-300'}`}
+                            />
+                          ))}
+                        </div>
                       </div>
-                      <p className="mt-1 text-sm tracking-wide text-amber-500" aria-label={`${review.rating} out of 5 stars`}>
-                        {renderStars(review.rating)}
-                      </p>
                       {review.comment ? (
-                        <p className="mt-2 text-sm text-slate-700">{review.comment}</p>
+                        <p className="mt-2.5 text-sm leading-relaxed text-neutral-600">
+                          {review.comment}
+                        </p>
                       ) : null}
                     </article>
                   ))}
                 </div>
               )}
             </div>
-          </section>
+          </div>
         </div>
 
-        {/* Booking & Provider Sidebar */}
-        <aside className="space-y-6">
-          <div className="sticky top-24 space-y-6">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="flex items-baseline justify-between">
-                <div>
-                  <span className="text-xs font-medium text-slate-500 uppercase">Total price</span>
-                  <p className="text-3xl font-bold text-slate-900">
-                    {formatMinorUsd(service.priceMinor)}
-                  </p>
-                </div>
-                <span className="text-sm text-slate-600">{service.durationMinutes} min</span>
+        {/* Sticky Reservation Card */}
+        <aside className="lg:col-span-5">
+          <div className="sticky top-24 rounded-2xl border border-neutral-200 bg-white p-6 shadow-lg shadow-neutral-900/5">
+            <div className="flex items-baseline justify-between">
+              <div>
+                <span className="font-display text-3xl font-bold tracking-tight text-neutral-900 tabular-nums">
+                  {formatMinorUsd(service.priceMinor)}
+                </span>
+                <span className="ml-1.5 text-sm text-neutral-500">fixed price</span>
               </div>
+              <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-700">
+                <IconClock className="h-3.5 w-3.5" />
+                {formatDuration(service.durationMinutes)}
+              </span>
+            </div>
 
-              <div className="mt-6">
+            <div className="mt-5 space-y-2.5 rounded-xl bg-neutral-50 p-4 text-sm text-neutral-600">
+              <div className="flex items-center justify-between">
+                <span>Escrow protection</span>
+                <span className="font-medium text-emerald-700">Included</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>Hidden customer fees</span>
+                <span className="font-medium text-neutral-900">$0.00</span>
+              </div>
+              <div className="flex items-center justify-between border-t border-neutral-200 pt-2.5 font-semibold text-neutral-900">
+                <span>Total due at checkout</span>
+                <span className="hl-num">{formatMinorUsd(service.priceMinor)}</span>
+              </div>
+            </div>
+
+            <div className="mt-5">
+              {isCustomer ? (
                 <Link
                   to={`/services/${service.id}/book`}
-                  className="flex w-full items-center justify-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-neutral-900 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-neutral-800"
                 >
-                  Book Now
+                  Check availability &amp; book
+                  <IconArrowRight className="h-4 w-4" />
                 </Link>
-                {user && user.role !== 'customer' ? (
-                  <p className="mt-2 text-center text-xs text-amber-700">
-                    Signed in as {user.role}. Booking checkout requires a customer account.
-                  </p>
-                ) : (
-                  <p className="mt-2 text-center text-xs text-slate-500">
-                    10-minute slot hold · Instant or manual escrow checkout
-                  </p>
-                )}
-              </div>
+              ) : (
+                <p className="rounded-xl bg-neutral-100 px-4 py-3 text-center text-xs font-medium text-neutral-600">
+                  Signed in as <span className="font-semibold">{user?.role}</span>. Switch to a
+                  customer account to book this service.
+                </p>
+              )}
             </div>
 
-            {/* Provider Card */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-              <h3 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
-                Service Provider
-              </h3>
-              <div className="mt-3 flex items-start justify-between gap-2">
-                <div>
-                  <p className="text-base font-bold text-slate-900">{service.provider.fullName}</p>
-                  <p className="text-xs text-slate-500">
-                    {service.provider.cityLabel ?? 'Verified local service area'}
-                  </p>
-                </div>
-                <div className="flex flex-col items-end gap-1">
-                  {service.provider.planTier === 'pro' ? (
-                    <StatusBadge status="pro" label="Pro" />
-                  ) : (
-                    <StatusBadge status="free" label="Standard" />
-                  )}
-                  <StatusBadge
-                    status={service.provider.kycStatus}
-                    label={
-                      service.provider.kycStatus === 'approved'
-                        ? 'KYC Verified'
-                        : service.provider.kycStatus
-                    }
-                  />
-                </div>
-              </div>
-
-              <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-sm">
-                <span className="text-slate-600">Rating</span>
-                <span className="font-semibold text-slate-900">
-                  {service.provider.reviewCount > 0
-                    ? `★ ${service.provider.avgRating.toFixed(1)} (${service.provider.reviewCount} reviews)`
-                    : 'No reviews yet'}
-                </span>
-              </div>
-            </div>
+            <p className="mt-3 text-center text-xs text-neutral-500">
+              Funds are held in escrow until job completion or 48h auto-release.
+            </p>
           </div>
         </aside>
       </div>

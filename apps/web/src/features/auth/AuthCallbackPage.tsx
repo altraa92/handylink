@@ -32,9 +32,14 @@ export function AuthCallbackPage() {
   }, [isLoading, user, navigate]);
 
   return (
-    <div className="mx-auto max-w-md px-4 py-16 text-center">
-      <p className="mb-4 text-sm font-medium text-slate-600">Completing Google sign-in...</p>
-      <LoadingSkeleton rows={2} />
+    <div className="mx-auto max-w-md px-4 py-16">
+      <div className="hl-card p-6 text-center">
+        <p className="hl-eyebrow text-copper">Google Sign-In</p>
+        <p className="mt-2 mb-5 text-sm font-medium text-ink-secondary">
+          Completing Google sign-in...
+        </p>
+        <LoadingSkeleton rows={2} />
+      </div>
     </div>
   );
 }

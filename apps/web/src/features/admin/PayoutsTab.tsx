@@ -7,7 +7,7 @@ import { EmptyState, ErrorState, LoadingSkeleton, StatusBadge } from '../../comp
 import {
   ErrorMessage,
   FormField,
-  Modal,
+  ModalShell,
   MoneyInput,
   SectionCard,
   SuccessMessage,
@@ -16,6 +16,11 @@ import {
   inputClass,
   primaryButtonClass,
   secondaryButtonClass,
+  tableClass,
+  tablePrimaryActionClass,
+  tableRowClass,
+  tdClass,
+  thClass,
 } from './ui';
 
 function triggerTextDownload(fileName: string, contents: string, mimeType: string): void {
@@ -107,6 +112,11 @@ export function PayoutsTab() {
   const providerNameById = new Map(
     eligibleProviders.map((provider) => [provider.providerId, provider.fullName]),
   );
+  const totalPayableMinor = eligibleProviders.reduce(
+    (sum, provider) => sum + provider.payableBalanceMinor,
+    0,
+  );
+  const totalPaidMinor = completedPayouts.reduce((sum, payout) => sum + payout.amountMinor, 0);
 
   return (
     <div className="space-y-4">
@@ -114,6 +124,30 @@ export function PayoutsTab() {
       {exportMutation.isError ? (
         <ErrorMessage message={exportMutation.error.message} />
       ) : null}
+
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+        <div className="relative overflow-hidden rounded-xl border border-line bg-surface p-3 shadow-card">
+          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-pine/25" />
+          <p className="hl-eyebrow text-ink-muted">Eligible Providers</p>
+          <p className="hl-num mt-1 text-2xl leading-none font-semibold text-ink">
+            {eligibleProviders.length}
+          </p>
+        </div>
+        <div className="relative overflow-hidden rounded-xl border border-trust-line bg-trust-soft p-3 shadow-card">
+          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-trust" />
+          <p className="hl-eyebrow text-trust">Total Payable</p>
+          <p className="hl-num mt-1 text-2xl leading-none font-semibold text-trust">
+            {formatMoney(totalPayableMinor)}
+          </p>
+        </div>
+        <div className="relative col-span-2 overflow-hidden rounded-xl border border-line bg-surface p-3 shadow-card sm:col-span-1">
+          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-copper/50" />
+          <p className="hl-eyebrow text-ink-muted">Paid to Date</p>
+          <p className="hl-num mt-1 text-2xl leading-none font-semibold text-ink">
+            {formatMoney(totalPaidMinor)}
+          </p>
+        </div>
+      </div>
 
       <SectionCard
         title="Eligible Providers"
@@ -136,41 +170,43 @@ export function PayoutsTab() {
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
+            <table className={tableClass}>
               <thead>
-                <tr className="text-[11px] uppercase tracking-wide text-slate-500">
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                <tr>
+                  <th scope="col" className={thClass}>
                     Provider
                   </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                  <th scope="col" className={thClass}>
                     Stripe account
                   </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                  <th scope="col" className={`${thClass} text-right`}>
                     Payable balance
                   </th>
-                  <th scope="col" className="px-3 py-2 text-right font-semibold">
+                  <th scope="col" className={`${thClass} text-right`}>
                     Action
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody>
                 {eligibleProviders.map((provider) => (
-                  <tr key={provider.providerId} className="hover:bg-slate-50">
-                    <td className="px-3 py-3">
-                      <p className="font-semibold text-slate-900">{provider.fullName}</p>
-                      <p className="text-[11px] text-slate-500">{provider.email}</p>
+                  <tr key={provider.providerId} className={tableRowClass}>
+                    <td className={tdClass}>
+                      <p className="text-[12px] font-semibold text-ink">{provider.fullName}</p>
+                      <p className="text-[10.5px] text-ink-muted">{provider.email}</p>
                     </td>
-                    <td className="px-3 py-3 font-mono text-[11px] text-slate-600">
+                    <td className={`${tdClass} hl-num text-[10.5px] text-ink-secondary`}>
                       {provider.stripeAccountId ?? 'manual adapter'}
                     </td>
-                    <td className="px-3 py-3 font-mono font-bold text-emerald-700">
-                      {formatMoney(provider.payableBalanceMinor)}
+                    <td className={`${tdClass} text-right`}>
+                      <span className="hl-num text-[11.5px] font-bold text-trust">
+                        {formatMoney(provider.payableBalanceMinor)}
+                      </span>
                     </td>
-                    <td className="px-3 py-3 text-right">
+                    <td className={`${tdClass} text-right`}>
                       <button
                         type="button"
                         onClick={() => openDisburse(provider)}
-                        className={primaryButtonClass}
+                        className={tablePrimaryActionClass}
                       >
                         Disburse / Mark Paid
                       </button>
@@ -186,6 +222,11 @@ export function PayoutsTab() {
       <SectionCard
         title="Completed Payout History"
         description="Payouts the provider has been paid out for, newest first."
+        actions={
+          <span className="hl-num rounded-full border border-line bg-linen px-2.5 py-1 text-[10.5px] font-semibold text-ink-secondary">
+            {completedPayouts.length} paid
+          </span>
+        }
       >
         {completedPayouts.length === 0 ? (
           <EmptyState
@@ -194,55 +235,65 @@ export function PayoutsTab() {
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
+            <table className={tableClass}>
               <thead>
-                <tr className="text-[11px] uppercase tracking-wide text-slate-500">
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                <tr>
+                  <th scope="col" className={thClass}>
                     Payout
                   </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                  <th scope="col" className={thClass}>
                     Provider
                   </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                  <th scope="col" className={`${thClass} text-right`}>
                     Amount
                   </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                  <th scope="col" className={thClass}>
                     Adapter
                   </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                  <th scope="col" className={thClass}>
                     External reference
                   </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                  <th scope="col" className={thClass}>
                     Paid at
                   </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                  <th scope="col" className={thClass}>
                     Status
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody>
                 {completedPayouts.map((payout) => (
-                  <tr key={payout.id} className="hover:bg-slate-50">
-                    <td className="px-3 py-3 font-mono text-[11px] text-slate-700">
+                  <tr key={payout.id} className={tableRowClass}>
+                    <td className={`${tdClass} hl-num text-[10.5px] text-ink-secondary`}>
                       {payout.id.slice(0, 8)}…
                     </td>
-                    <td className="px-3 py-3">
+                    <td className={tdClass}>
                       {providerNameById.get(payout.providerId) ?? (
-                        <span className="font-mono text-[11px]">{payout.providerId.slice(0, 8)}…</span>
+                        <span className="hl-num text-[10.5px]">
+                          {payout.providerId.slice(0, 8)}…
+                        </span>
                       )}
                     </td>
-                    <td className="px-3 py-3 font-mono font-bold text-slate-900">
-                      {formatMoney(payout.amountMinor)}{' '}
-                      <span className="text-[10px] font-normal uppercase text-slate-500">
+                    <td className={`${tdClass} text-right`}>
+                      <span className="hl-num text-[11px] font-bold text-ink">
+                        {formatMoney(payout.amountMinor)}
+                      </span>{' '}
+                      <span className="text-[9.5px] font-medium text-ink-faint uppercase">
                         {payout.currency}
                       </span>
                     </td>
-                    <td className="px-3 py-3 text-slate-700">{payout.paymentProvider}</td>
-                    <td className="px-3 py-3 font-mono text-[11px] text-slate-600">
-                      {payout.externalTransferId ?? '—'}
+                    <td className={`${tdClass} text-[11px] text-ink-secondary`}>
+                      {payout.paymentProvider}
                     </td>
-                    <td className="px-3 py-3 text-slate-600">{formatDateTime(payout.paidAt)}</td>
-                    <td className="px-3 py-3">
+                    <td className={`${tdClass} hl-num text-[10.5px] text-ink-muted`}>
+                      {payout.externalTransferId ?? '-'}
+                    </td>
+                    <td className={tdClass}>
+                      <span className="hl-num text-[10.5px] text-ink-secondary">
+                        {formatDateTime(payout.paidAt)}
+                      </span>
+                    </td>
+                    <td className={tdClass}>
                       <StatusBadge status={payout.status} />
                     </td>
                   </tr>
@@ -254,8 +305,8 @@ export function PayoutsTab() {
       </SectionCard>
 
       {disburseTarget ? (
-        <Modal
-          title={`Disburse payout — ${disburseTarget.fullName}`}
+        <ModalShell
+          title={`Disburse payout: ${disburseTarget.fullName}`}
           description="Uses the active payment adapter. The provider payable balance is locked with FOR UPDATE to prevent double-spending."
           onClose={closeDisburse}
           footer={
@@ -279,16 +330,16 @@ export function PayoutsTab() {
               <ErrorMessage message={disburseMutation.error.message} />
             ) : null}
 
-            <dl className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
+            <dl className="grid grid-cols-2 gap-2.5 rounded-xl border border-line bg-linen/50 p-3.5">
               <div>
-                <dt className="text-slate-500">Available balance</dt>
-                <dd className="font-mono font-bold text-emerald-700">
+                <dt className="hl-eyebrow text-ink-muted">Available balance</dt>
+                <dd className="hl-num mt-0.5 text-sm font-semibold text-trust">
                   {formatMoney(disburseTarget.payableBalanceMinor)}
                 </dd>
               </div>
               <div>
-                <dt className="text-slate-500">Destination</dt>
-                <dd className="truncate font-mono text-[11px] text-slate-800">
+                <dt className="hl-eyebrow text-ink-muted">Destination</dt>
+                <dd className="hl-num mt-0.5 truncate text-[11px] text-ink-secondary">
                   {disburseTarget.stripeAccountId ?? 'Manual adapter'}
                 </dd>
               </div>
@@ -317,8 +368,14 @@ export function PayoutsTab() {
                 placeholder="e.g. ACH-2026-000123"
               />
             </FormField>
+
+            <p className={`text-[10.5px] leading-4 ${amountValid ? 'text-ink-muted' : 'text-danger'}`}>
+              {amountValid
+                ? 'The payout posts Dr provider_payable / Cr payouts_disbursed and keeps the booking equation intact.'
+                : 'Enter an amount greater than zero and within the available payable balance.'}
+            </p>
           </div>
-        </Modal>
+        </ModalShell>
       ) : null}
     </div>
   );

@@ -91,7 +91,7 @@ export function BookingsTab() {
     status === 'confirmed' || status === 'in_progress' || status === 'completed';
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <FeedbackNotice feedback={feedback} />
 
       <TabStateView
@@ -110,26 +110,28 @@ export function BookingsTab() {
           description="Start confirmed jobs, cancel with an explicit refund warning, or open a dispute."
         >
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-left text-sm">
+            <table className="w-full min-w-[720px] text-left text-[13px]">
               <thead>
-                <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
-                  <th className="py-2 pr-4 font-semibold">Booking</th>
-                  <th className="py-2 pr-4 font-semibold">When (UTC)</th>
-                  <th className="py-2 pr-4 font-semibold">Price</th>
-                  <th className="py-2 pr-4 font-semibold">Status</th>
-                  <th className="py-2 pr-4 font-semibold">Actions</th>
+                <tr className="border-b border-line bg-linen/60 text-[11px] uppercase tracking-wider text-ink-muted">
+                  <th className="py-2 pr-4 font-bold">Booking</th>
+                  <th className="py-2 pr-4 font-bold">When (UTC)</th>
+                  <th className="py-2 pr-4 font-bold">Price</th>
+                  <th className="py-2 pr-4 font-bold">Status</th>
+                  <th className="py-2 pr-4 font-bold">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {bookings.map((booking) => (
-                  <tr key={booking.id} className="text-slate-700">
+                  <tr key={booking.id} className="transition hover:bg-linen/40">
                     <td className="py-3 pr-4">
-                      <span className="font-mono text-xs font-semibold text-slate-900">
-                        {booking.bookingCode}
-                      </span>
+                      <span className="hl-num text-xs font-bold text-ink">{booking.bookingCode}</span>
                     </td>
-                    <td className="py-3 pr-4">{formatUtcTimestamp(booking.startsAt)}</td>
-                    <td className="py-3 pr-4 font-medium">{formatMinorUsd(booking.priceMinor)}</td>
+                    <td className="hl-num py-3 pr-4 text-ink-secondary">
+                      {formatUtcTimestamp(booking.startsAt)}
+                    </td>
+                    <td className="hl-num py-3 pr-4 font-semibold text-ink">
+                      {formatMinorUsd(booking.priceMinor)}
+                    </td>
                     <td className="py-3 pr-4">
                       <StatusBadge status={booking.status} />
                     </td>
@@ -188,10 +190,10 @@ export function BookingsTab() {
           message={
             <div className="space-y-2">
               <p>
-                Booking <span className="font-mono font-semibold">{pendingCancel.bookingCode}</span> will be
-                canceled.
+                Booking <span className="hl-num font-semibold text-ink">{pendingCancel.bookingCode}</span>{' '}
+                will be canceled.
               </p>
-              <p className="rounded-lg border border-rose-200 bg-rose-50 p-3 font-medium text-rose-800">
+              <p className="rounded-xl border border-danger-line bg-danger-soft p-3 font-medium text-danger">
                 Provider cancellation triggers a 100% refund to the customer and adds a cancellation
                 strike to your account. Repeated strikes may limit your provider privileges.
               </p>
@@ -204,16 +206,19 @@ export function BookingsTab() {
 
       {disputeTarget ? (
         <div
-          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/50 p-4"
+          className="fixed inset-0 z-40 flex items-center justify-center bg-pine/60 p-4 backdrop-blur-[2px]"
           role="dialog"
           aria-modal="true"
           aria-label="Open a dispute"
         >
-          <form onSubmit={submitDispute} className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
-            <h2 className="text-lg font-semibold text-slate-900">Open a dispute</h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Booking <span className="font-mono">{disputeTarget.bookingCode}</span>. Describe what went
-              wrong so our team can review the escrow release.
+          <form onSubmit={submitDispute} className="hl-card w-full max-w-lg p-6 shadow-lift">
+            <div className="mb-4 flex items-center gap-2.5">
+              <span aria-hidden="true" className="h-5 w-[3px] rounded-full bg-copper" />
+              <h2 className="font-serif text-xl font-semibold text-ink">Open a dispute</h2>
+            </div>
+            <p className="text-[13px] leading-relaxed text-ink-secondary">
+              Booking <span className="hl-num font-semibold text-ink">{disputeTarget.bookingCode}</span>.
+              Describe what went wrong so our team can review the escrow release.
             </p>
             <div className="mt-4">
               <Field label="Reason" hint="At least 10 characters.">

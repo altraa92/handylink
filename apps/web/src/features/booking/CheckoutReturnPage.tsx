@@ -3,6 +3,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ApiClientError } from '../../api/client';
 import {
+  EscrowShieldSvg,
+  IconArrowLeft,
+  IconArrowRight,
+  IconCheck,
+  IconClock,
+  IconLock,
+} from '../../components/BrandSvg';
+import {
   CountdownBanner,
   ErrorState,
   LoadingSkeleton,
@@ -73,7 +81,7 @@ export function CheckoutReturnPage() {
 
   if (bookingQuery.isLoading) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
         <LoadingSkeleton rows={3} />
       </div>
     );
@@ -81,17 +89,15 @@ export function CheckoutReturnPage() {
 
   if (bookingQuery.isError || !booking) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
         <ErrorState
           title="Could not load booking checkout status"
           message={bookingQuery.error?.message ?? 'Booking could not be found.'}
           onRetry={() => void bookingQuery.refetch()}
         />
-        <div className="mt-6">
-          <Link to="/customer" className="text-sm font-semibold text-indigo-600 hover:underline">
-            ← Back to Customer Dashboard
-          </Link>
-        </div>
+        <Link to="/customer" className="hl-btn-secondary mt-5">
+          <IconArrowLeft className="h-4 w-4" /> Back to Customer Dashboard
+        </Link>
       </div>
     );
   }
@@ -99,18 +105,24 @@ export function CheckoutReturnPage() {
   const rebookPath = `/services/${booking.serviceId}/book`;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 px-4 py-10 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="mx-auto max-w-3xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-ink-muted">
+        <Link to="/customer" className="inline-flex items-center gap-1.5 font-semibold hover:text-pine">
+          <IconArrowLeft className="h-3.5 w-3.5" /> My Bookings
+        </Link>
+        <span aria-hidden="true">/</span>
+        <span className="hl-num font-semibold text-ink-secondary">{booking.bookingCode}</span>
+      </nav>
+
+      <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Checkout Status
+          <p className="hl-eyebrow text-copper">Escrow checkout status</p>
+          <h1 className="mt-1 text-[26px] leading-tight font-extrabold tracking-[-0.03em] text-ink sm:text-[32px]">
+            Booking <span className="hl-num font-bold">{booking.bookingCode}</span>
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Booking <span className="font-mono font-semibold">{booking.bookingCode}</span>
-          </p>
         </div>
         <StatusBadge status={booking.status} />
-      </div>
+      </header>
 
       {booking.status === 'held' ? (
         holdExpiredLocally ? (
@@ -123,7 +135,7 @@ export function CheckoutReturnPage() {
             rebookTo={rebookPath}
           />
         ) : (
-          <div className="space-y-5">
+          <div className="space-y-4">
             {booking.holdExpiresAt ? (
               <CountdownBanner
                 expiresAt={booking.holdExpiresAt}
@@ -132,53 +144,59 @@ export function CheckoutReturnPage() {
               />
             ) : null}
 
-            <div className="rounded-2xl border border-indigo-200 bg-white p-6 shadow-xs">
-              <div className="flex items-start gap-3">
-                <div className="mt-1 h-5 w-5 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" />
-                <div>
-                  <h2 className="text-lg font-bold text-slate-900">
-                    Waiting for payment confirmation...
-                  </h2>
-                  <p className="mt-1 text-sm text-slate-600">
-                    We are automatically checking your booking status every 2 seconds. If your
-                    payment just completed, this page will update shortly.
-                  </p>
+            <section className="hl-card overflow-hidden">
+              <div className="border-b border-line bg-linen/50 p-5 sm:p-6">
+                <div className="flex items-start gap-3.5">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-pine-mist bg-pine-soft text-pine">
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-pine border-t-transparent" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="hl-eyebrow text-copper">Live verification</p>
+                    <h2 className="mt-1 text-lg font-bold text-ink">
+                      Waiting for payment confirmation...
+                    </h2>
+                    <p className="mt-1 text-sm leading-6 text-ink-secondary">
+                      We automatically check your booking status every{' '}
+                      <span className="hl-num font-semibold text-ink">2s</span>. If your payment just
+                      completed, this page updates as soon as settlement lands.
+                    </p>
+                  </div>
                 </div>
               </div>
 
-              {retryError ? (
-                <div
-                  role="alert"
-                  className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
-                >
-                  {retryError}
-                </div>
-              ) : null}
+              <div className="p-5 sm:p-6">
+                {retryError ? (
+                  <div
+                    role="alert"
+                    className="mb-4 rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger"
+                  >
+                    {retryError}
+                  </div>
+                ) : null}
 
-              <div className="mt-5 flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={() => void handleRetryPayment()}
-                  disabled={retryMutation.isPending}
-                  className="inline-flex items-center rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700 disabled:opacity-60"
-                >
-                  {retryMutation.isPending ? 'Preparing Checkout...' : 'Retry Payment'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void bookingQuery.refetch()}
-                  className="inline-flex items-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-                >
-                  Refresh Now
-                </button>
-                <Link
-                  to="/customer"
-                  className="inline-flex items-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
-                >
-                  Go to My Bookings
-                </Link>
+                <div className="flex flex-wrap gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => void handleRetryPayment()}
+                    disabled={retryMutation.isPending}
+                    className="hl-btn-primary"
+                  >
+                    {retryMutation.isPending ? 'Preparing Checkout...' : 'Retry Payment'}
+                    {!retryMutation.isPending ? <IconArrowRight className="h-4 w-4" /> : null}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void bookingQuery.refetch()}
+                    className="hl-btn-secondary"
+                  >
+                    Refresh Now
+                  </button>
+                  <Link to="/customer" className="hl-btn-secondary">
+                    Go to My Bookings
+                  </Link>
+                </div>
               </div>
-            </div>
+            </section>
           </div>
         )
       ) : null}
@@ -186,51 +204,75 @@ export function CheckoutReturnPage() {
       {booking.status === 'confirmed' ||
       booking.status === 'in_progress' ||
       booking.status === 'completed' ? (
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-6 text-emerald-950 shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xl font-bold text-emerald-950">Booking Confirmed!</h2>
-            <span className="text-lg font-bold text-emerald-900">
-              {formatMinorUsd(booking.priceMinor)}
-            </span>
+        <section className="hl-card overflow-hidden border-trust-line">
+          <div className="hl-blueprint-dark relative p-5 text-white sm:p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex min-w-0 items-start gap-3.5">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-trust text-white shadow-card">
+                  <IconCheck className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="hl-eyebrow text-[#7de0b7]">Escrow secured</p>
+                  <h2 className="mt-1 text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+                    Booking <span className="font-serif font-normal italic">confirmed</span>
+                  </h2>
+                  <p className="mt-1 text-xs leading-5 text-white/70 sm:text-sm">
+                    Your payment is locked in HandyLink escrow and releases only when you confirm the
+                    finished job.
+                  </p>
+                </div>
+              </div>
+              <EscrowShieldSvg className="hidden h-14 w-12 shrink-0 sm:block" />
+            </div>
           </div>
-          <p className="mt-2 text-sm text-emerald-900">
-            Your payment has been secured in HandyLink escrow and your appointment is scheduled.
-          </p>
-          <dl className="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-emerald-200 bg-white p-4 text-sm sm:grid-cols-2">
-            <div>
-              <dt className="text-xs font-medium text-slate-500">Booking Code</dt>
-              <dd className="mt-0.5 font-mono font-semibold text-slate-900">
-                {booking.bookingCode}
-              </dd>
+
+          <div className="p-5 sm:p-6">
+            <div className="overflow-hidden rounded-xl border border-line bg-linen/60">
+              <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
+                <span className="hl-eyebrow text-ink-muted">Confirmed escrow receipt</span>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-trust">
+                  <IconLock className="h-3.5 w-3.5" /> Funds protected
+                </span>
+              </div>
+              <dl className="grid grid-cols-1 bg-surface sm:grid-cols-2">
+                <div className="border-b border-line px-4 py-3 sm:border-r">
+                  <dt className="hl-eyebrow text-[9px] text-ink-muted">Booking code</dt>
+                  <dd className="hl-num mt-1 text-sm font-bold text-ink">{booking.bookingCode}</dd>
+                </div>
+                <div className="border-b border-line px-4 py-3">
+                  <dt className="hl-eyebrow text-[9px] text-ink-muted">Total held in escrow</dt>
+                  <dd className="hl-num mt-1 text-base font-extrabold text-trust">
+                    {formatMinorUsd(booking.priceMinor)}{' '}
+                    <span className="text-[10px] font-medium text-ink-muted">{booking.currency}</span>
+                  </dd>
+                </div>
+                <div className="border-b border-line px-4 py-3 sm:border-r sm:border-b-0">
+                  <dt className="hl-eyebrow flex items-center gap-1 text-[9px] text-ink-muted">
+                    <IconClock className="h-3 w-3" /> Your local time
+                  </dt>
+                  <dd className="mt-1 text-xs leading-5 font-semibold text-ink-secondary">
+                    {formatDateTimeLong(booking.startsAt, booking.customerTimezone)}
+                  </dd>
+                </div>
+                <div className="px-4 py-3">
+                  <dt className="hl-eyebrow text-[9px] text-ink-muted">Provider local time</dt>
+                  <dd className="mt-1 text-xs leading-5 text-ink-muted">
+                    {formatDateTimeLong(booking.startsAt, booking.providerTimezone)}
+                  </dd>
+                </div>
+              </dl>
             </div>
-            <div>
-              <dt className="text-xs font-medium text-slate-500">Total Held in Escrow</dt>
-              <dd className="mt-0.5 font-semibold text-slate-900">
-                {formatMinorUsd(booking.priceMinor)}
-              </dd>
+
+            <div className="mt-5 flex flex-wrap gap-2.5">
+              <Link to="/customer" className="hl-btn-primary">
+                View in Customer Dashboard <IconArrowRight className="h-4 w-4" />
+              </Link>
+              <Link to="/" className="hl-btn-secondary">
+                Browse Services
+              </Link>
             </div>
-            <div>
-              <dt className="text-xs font-medium text-slate-500">Your Local Time</dt>
-              <dd className="mt-0.5 font-medium text-slate-900">
-                {formatDateTimeLong(booking.startsAt, booking.customerTimezone)}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium text-slate-500">Provider Local Time</dt>
-              <dd className="mt-0.5 font-medium text-slate-900">
-                {formatDateTimeLong(booking.startsAt, booking.providerTimezone)}
-              </dd>
-            </div>
-          </dl>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <Link
-              to="/customer"
-              className="inline-flex items-center rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700"
-            >
-              View in Customer Dashboard →
-            </Link>
           </div>
-        </div>
+        </section>
       ) : null}
 
       {booking.status === 'payment_pending_review' ? (
@@ -240,79 +282,87 @@ export function CheckoutReturnPage() {
       {booking.status === 'expired' ? <ExpiredHoldBanner rebookTo={rebookPath} /> : null}
 
       {booking.status === 'orphaned_payment' ? (
-        <div
+        <section
           role="alert"
-          className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-rose-950 shadow-xs"
+          className="hl-card overflow-hidden border-danger-line"
         >
-          <h2 className="text-lg font-bold text-rose-950">
-            Hold Expired Before Payment Settled — Automatic Refund Issued
-          </h2>
-          <p className="mt-2 text-sm text-rose-900">
-            Your 10-minute slot hold expired before payment confirmation arrived, so the slot was
-            released and a full automatic refund of {formatMinorUsd(booking.priceMinor)} has been
-            initiated.
-          </p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <Link
-              to={rebookPath}
-              className="inline-flex items-center rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700"
-            >
-              Book Another Slot
+          <div className="border-b border-danger-line bg-danger-soft p-5 sm:p-6">
+            <div className="flex items-start gap-3.5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-danger-line bg-surface text-danger">
+                <IconClock className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="hl-eyebrow text-danger">Automatic refund initiated</p>
+                <h2 className="mt-1 text-lg font-bold text-ink">
+                  Hold expired before payment settled
+                </h2>
+                <p className="mt-1.5 text-sm leading-6 text-ink-secondary">
+                  Your 10-minute slot hold expired before payment confirmation arrived, so the slot was
+                  released and a full automatic refund of{' '}
+                  <strong className="hl-num text-ink">{formatMinorUsd(booking.priceMinor)}</strong> has
+                  been initiated.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2.5 px-5 py-4 sm:px-6">
+            <Link to={rebookPath} className="hl-btn-primary">
+              Book Another Slot <IconArrowRight className="h-4 w-4" />
             </Link>
-            <Link
-              to="/customer"
-              className="inline-flex items-center rounded-xl border border-rose-300 bg-white px-4 py-2.5 text-sm font-semibold text-rose-900 transition hover:bg-rose-100"
-            >
+            <Link to="/customer" className="hl-btn-secondary">
               Go to Customer Dashboard
             </Link>
           </div>
-        </div>
+        </section>
       ) : null}
 
       {booking.status === 'canceled_by_customer' || booking.status === 'canceled_by_provider' ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-          <h2 className="text-lg font-bold text-slate-900">
-            {booking.status === 'canceled_by_customer'
-              ? 'Booking Canceled by Customer'
-              : 'Booking Canceled by Provider'}
-          </h2>
-          <p className="mt-2 text-sm text-slate-600">
-            {booking.status === 'canceled_by_customer'
-              ? 'This booking has been canceled. Any eligible refund under the cancellation policy is processed automatically.'
-              : 'The provider canceled this booking. A 100% refund has been issued to your payment method.'}
-          </p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <Link
-              to={rebookPath}
-              className="inline-flex items-center rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700"
-            >
-              Book a New Time
+        <section className="hl-card overflow-hidden">
+          <div className="border-b border-line bg-linen/60 p-5 sm:p-6">
+            <p className="hl-eyebrow text-ink-muted">Booking closed</p>
+            <h2 className="mt-1 text-lg font-bold text-ink">
+              {booking.status === 'canceled_by_customer'
+                ? 'Booking canceled by customer'
+                : 'Booking canceled by provider'}
+            </h2>
+            <p className="mt-1.5 text-sm leading-6 text-ink-secondary">
+              {booking.status === 'canceled_by_customer'
+                ? 'This booking has been canceled. Any eligible refund under the cancellation policy is processed automatically.'
+                : 'The provider canceled this booking. A 100% refund has been issued to your payment method.'}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2.5 px-5 py-4 sm:px-6">
+            <Link to={rebookPath} className="hl-btn-primary">
+              Book a New Time <IconArrowRight className="h-4 w-4" />
             </Link>
-            <Link
-              to="/customer"
-              className="inline-flex items-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-            >
+            <Link to="/customer" className="hl-btn-secondary">
               Go to Customer Dashboard
             </Link>
           </div>
-        </div>
+        </section>
       ) : null}
 
       {booking.status === 'disputed' ? (
-        <div className="rounded-2xl border border-rose-200 bg-white p-6 shadow-xs">
-          <h2 className="text-lg font-bold text-slate-900">Booking Under Dispute</h2>
-          <p className="mt-2 text-sm text-slate-600">
-            Escrow funds remain safely frozen while our team reviews the dispute.
-          </p>
-          <div className="mt-5">
-            <Link
-              to="/customer"
-              className="inline-flex items-center rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700"
-            >
-              Manage in Customer Dashboard →
+        <section className="hl-card overflow-hidden border-danger-line">
+          <div className="border-b border-danger-line bg-danger-soft/60 p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="hl-eyebrow text-danger">Escrow frozen</p>
+                <h2 className="mt-1 text-lg font-bold text-ink">Booking under dispute</h2>
+                <p className="mt-1.5 text-sm leading-6 text-ink-secondary">
+                  Escrow funds (<span className="hl-num font-semibold text-ink">{formatMinorUsd(booking.priceMinor)}</span>) remain
+                  safely frozen while our team reviews the dispute and uploaded evidence.
+                </p>
+              </div>
+              <EscrowShieldSvg className="hidden h-12 w-10 shrink-0 sm:block" />
+            </div>
+          </div>
+          <div className="px-5 py-4 sm:px-6">
+            <Link to="/customer" className="hl-btn-primary">
+              Manage in Customer Dashboard <IconArrowRight className="h-4 w-4" />
             </Link>
           </div>
-        </div>
+        </section>
       ) : null}
     </div>
   );
