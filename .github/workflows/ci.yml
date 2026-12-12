@@ -118,15 +118,15 @@ jobs:
           "
           DATABASE_URL="${{ env.TEST_DATABASE_URL }}" pnpm db:migrate
 
-      - name: Start MinIO and initialize buckets
+      - name: Start S3 (VersityGW) and initialize buckets
         run: |
-          docker run -d --name minio -p 9000:9000 \
-            -e MINIO_ROOT_USER=minioadmin \
-            -e MINIO_ROOT_PASSWORD=minioadmin \
-            minio/minio:latest server /data
-          for i in $(seq 1 30); do
-            if curl -sf http://127.0.0.1:9000/minio/health/live; then break; fi
-            sleep 1
+          curl -fsSL https://github.com/versity/versitygw/releases/download/v1.12.0/versitygw_1.12.0_linux_amd64.deb -o /tmp/versitygw.deb
+          sudo dpkg -i /tmp/versitygw.deb
+          mkdir -p /tmp/s3-data
+          ROOT_ACCESS_KEY=minioadmin ROOT_SECRET_KEY=minioadmin versitygw --port 127.0.0.1:9000 posix /tmp/s3-data > /tmp/versitygw.log 2>&1 &
+          for i in $(seq 1 20); do
+            if nc -z 127.0.0.1 9000; then break; fi
+            sleep 0.5
           done
           pnpm --filter @handylink/api exec node -e "
             import('@aws-sdk/client-s3').then(async ({ S3Client, CreateBucketCommand }) => {
