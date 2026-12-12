@@ -28,7 +28,7 @@ declare module 'fastify' {
 }
 
 export async function buildApp(opts: { logger?: boolean } = {}): Promise<FastifyInstance> {
-  const app = Fastify({ logger: opts.logger ?? false });
+  const app = Fastify({ logger: opts.logger ?? false, trustProxy: true });
   app.decorate('_registeredModules', new Set<string>());
 
   // Subscriptions are notified through the webhook module without a circular import.

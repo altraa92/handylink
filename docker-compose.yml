@@ -1,3 +1,6 @@
+# Local development backing services ONLY.
+# Production deploys natively on Render PaaS via render.yaml (managed Postgres+PostGIS, Redis, Node API/Worker, Static Web).
+
 services:
   postgres:
     image: postgis/postgis:16-3.4
@@ -51,47 +54,6 @@ services:
   mailpit:
     image: axllent/mailpit:latest
     ports: ['1025:1025', '8025:8025']
-
-  api:
-    build:
-      context: .
-      dockerfile: apps/api/Dockerfile
-    env_file: [.env]
-    environment:
-      DATABASE_URL: postgresql://handylink:handylink_dev@postgres:5432/handylink
-      REDIS_URL: redis://redis:6379
-      S3_ENDPOINT: http://minio:9000
-      SMTP_HOST: mailpit
-      SMTP_PORT: '1025'
-    ports: ['4000:4000']
-    depends_on:
-      postgres: { condition: service_healthy }
-      redis: { condition: service_healthy }
-      minio-init: { condition: service_completed_successfully }
-      mailpit: { condition: service_started }
-
-  worker:
-    build:
-      context: .
-      dockerfile: apps/api/Dockerfile
-    command: ['node', 'apps/api/dist/src/worker.js']
-    env_file: [.env]
-    environment:
-      DATABASE_URL: postgresql://handylink:handylink_dev@postgres:5432/handylink
-      REDIS_URL: redis://redis:6379
-      S3_ENDPOINT: http://minio:9000
-      SMTP_HOST: mailpit
-      SMTP_PORT: '1025'
-    depends_on:
-      api: { condition: service_started }
-
-  web:
-    build:
-      context: .
-      dockerfile: apps/web/Dockerfile
-    ports: ['5173:80']
-    depends_on:
-      api: { condition: service_started }
 
 volumes:
   pgdata:
