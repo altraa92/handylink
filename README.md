@@ -1,6 +1,6 @@
 # HandyLink
 
-[![CI](https://github.com/<owner>/<repo>/actions/workflows/ci.yml/badge.svg)](https://github.com/<owner>/<repo>/actions/workflows/ci.yml)
+[![CI](https://github.com/altraa92/handylink/actions/workflows/ci.yml/badge.svg)](https://github.com/altraa92/handylink/actions/workflows/ci.yml)
 
 **HandyLink** is a full-stack local services marketplace (cleaning, plumbing, electrical, tutoring) engineered with strict financial integrity, database-enforced scheduling safety, and dual payment adapter support.
 
