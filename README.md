@@ -23,8 +23,9 @@
 
 ### 1. Start Backing Services
 
+Create a local `.env` file with the required environment variables (see `apps/api/src/config/env.ts`), then start the backing services:
+
 ```bash
-cp .env.example .env
 docker compose up -d
 ```
 

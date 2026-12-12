@@ -40,7 +40,6 @@ describe('T1 — Monorepo Skeleton, Schema, Constraints & Health', () => {
     const expectedFiles = [
       'package.json',
       'pnpm-workspace.yaml',
-      '.env.example',
       'docker-compose.yml',
       'packages/shared/package.json',
       'apps/api/package.json',
