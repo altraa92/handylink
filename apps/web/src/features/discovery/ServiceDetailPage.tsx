@@ -33,7 +33,7 @@ export function ServiceDetailPage() {
 
   if (detailQuery.isPending) {
     return (
-      <div className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6 lg:px-8">
+      <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
         <LoadingSkeleton variant="detail" />
       </div>
     );
@@ -41,7 +41,7 @@ export function ServiceDetailPage() {
 
   if (detailQuery.isError || !detailQuery.data?.service) {
     return (
-      <div className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6 lg:px-8">
+      <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
         <ErrorState
           title="Service not found"
           message={detailQuery.error?.message ?? 'This service may have been removed or deactivated.'}
@@ -71,7 +71,7 @@ export function ServiceDetailPage() {
   const currentPhoto = photos[Math.min(activePhotoIndex, photos.length - 1)];
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8">
+    <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
       {/* Breadcrumb & Title Header */}
       <div className="mb-5">
         <Link

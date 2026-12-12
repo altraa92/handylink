@@ -157,7 +157,7 @@ export function BookingFlowPage() {
 
   if (serviceQuery.isLoading) {
     return (
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="w-full px-4 py-10 sm:px-6 lg:px-8">
         <LoadingSkeleton variant="detail" />
       </div>
     );
@@ -186,7 +186,7 @@ export function BookingFlowPage() {
   const scheduleProviderZone = heldSession?.booking.providerTimezone ?? providerTimezone;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+    <div className="w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-2 text-xs text-ink-muted">
         <Link to="/" className="inline-flex items-center gap-1.5 font-semibold hover:text-pine">
           <IconArrowLeft className="h-3.5 w-3.5" /> Services

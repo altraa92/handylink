@@ -21,7 +21,7 @@ export function AuthShell({
   footer,
 }: AuthShellProps) {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:py-12">
+    <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
       <div className="grid grid-cols-1 overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-sm lg:grid-cols-12">
         {/* Clean editorial lifestyle photo showcase */}
         <div className="relative hidden min-h-[540px] flex-col justify-between overflow-hidden bg-neutral-900 p-8 text-white lg:col-span-5 lg:flex">

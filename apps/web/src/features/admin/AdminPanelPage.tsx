@@ -256,7 +256,7 @@ export function AdminPanelPage() {
 
   return (
     <div className="min-h-screen bg-canvas">
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+      <div className="w-full px-4 sm:px-6 lg:px-8">
         <header className="flex flex-col gap-4 border-b border-line pt-7 pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex items-start gap-3.5">
             <span className="hl-blueprint-dark flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-pine-hover text-canvas shadow-card">

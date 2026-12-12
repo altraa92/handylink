@@ -9,7 +9,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <Navbar />
       <main className="flex-1">{children}</main>
       <footer className="border-t border-neutral-200 bg-neutral-50/70">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-4 py-7 text-sm text-neutral-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10">
+        <div className="flex w-full flex-col gap-4 px-4 py-7 text-sm text-neutral-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5">
             <HandyLinkLogo size={24} />
             <span className="font-semibold text-neutral-900">HandyLink</span>

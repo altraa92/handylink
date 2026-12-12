@@ -390,7 +390,7 @@ export function CustomerDashboardPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+    <div className="w-full space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <header className="space-y-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>

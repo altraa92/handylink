@@ -214,7 +214,7 @@ export function DiscoveryPage() {
   return (
     <div className="bg-white">
       {/* Compact single-row search bar header: zero wasted viewport */}
-      <section className="mx-auto max-w-[1440px] px-4 pt-5 pb-4 sm:px-6 lg:px-10">
+      <section className="w-full px-4 pt-5 pb-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h1 className="font-display text-2xl font-bold tracking-tight text-neutral-900 sm:text-[28px]">
@@ -287,7 +287,7 @@ export function DiscoveryPage() {
 
       {/* Airbnb-style category icon strip + compact Filters toggle */}
       <div className="sticky top-16 z-30 border-y border-neutral-200 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+        <div className="flex w-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <div
             className="hl-no-scrollbar -mb-px flex items-center gap-6 overflow-x-auto"
             role="group"
@@ -378,7 +378,7 @@ export function DiscoveryPage() {
         {/* Collapsible clean inline filters bar */}
         {filtersOpen ? (
           <div className="border-t border-neutral-100 bg-neutral-50/90 py-3">
-            <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-3 px-4 sm:px-6 lg:px-10">
+            <div className="flex w-full flex-wrap items-center gap-3 px-4 sm:px-6 lg:px-8">
               <form
                 onSubmit={handleSearchSubmit}
                 className="flex h-9 items-center rounded-lg border border-neutral-200 bg-white px-2.5 text-xs"
@@ -483,7 +483,7 @@ export function DiscoveryPage() {
       </div>
 
       {/* Main 4-Column Photographic Listings Grid: immediately above the fold */}
-      <section className="mx-auto max-w-[1440px] px-4 pt-6 pb-12 sm:px-6 lg:px-10">
+      <section className="w-full px-4 pt-6 pb-12 sm:px-6 lg:px-8">
         {geoError ? (
           <p className="mb-4 text-xs font-medium text-red-600" role="alert">
             {geoError}
@@ -534,7 +534,7 @@ export function DiscoveryPage() {
           />
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
               {items.map((item) => (
                 <ServiceCard key={item.id} item={item} />
               ))}

@@ -55,7 +55,7 @@ export function LegalLayout({
   const siblingDocs = LEGAL_DOCS.filter((doc) => doc.key !== activeDoc);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+    <div className="w-full px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       {/* Top Return Link */}
       <div className="mb-6">
         <Link

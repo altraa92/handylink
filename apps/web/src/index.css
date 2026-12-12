@@ -27,25 +27,25 @@
   --color-pine-soft: #f3f4f6;
   --color-pine-mist: #d1d5db;
 
-  /* Accent: Refined Modern Teal */
+  /* Accent: Refined Modern Teal (restrained text/dot only; surfaces stay monochrome) */
   --color-copper: #0f766e;
   --color-copper-hover: #115e59;
-  --color-copper-soft: #f0fdfa;
-  --color-copper-line: #99f6e4;
-  --color-gold: #f59e0b;
+  --color-copper-soft: #f9fafb;
+  --color-copper-line: #e5e7eb;
+  --color-gold: #d97706;
 
-  /* Trust / Escrow semantic: Crisp Emerald */
+  /* Trust / Escrow semantic: Crisp Emerald (monochrome surface, semantic text/dot) */
   --color-trust: #059669;
-  --color-trust-soft: #ecfdf5;
-  --color-trust-line: #a7f3d0;
+  --color-trust-soft: #f9fafb;
+  --color-trust-line: #e5e7eb;
 
-  /* Warning / danger semantic */
-  --color-amber-warm: #d97706;
-  --color-amber-soft: #fffbeb;
-  --color-amber-line: #fde68a;
+  /* Warning / danger semantic (monochrome surface, semantic text only) */
+  --color-amber-warm: #b45309;
+  --color-amber-soft: #f9fafb;
+  --color-amber-line: #e5e7eb;
   --color-danger: #dc2626;
-  --color-danger-soft: #fef2f2;
-  --color-danger-line: #fecaca;
+  --color-danger-soft: #fafafa;
+  --color-danger-line: #e5e7eb;
 
   /* Text hierarchy */
   --color-ink: #111827;
